@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* Dark mode follows the data-theme attribute on <html> (see app/layout.tsx and components/ui/ThemeToggle.tsx). */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Design tokens. Use the token classes (bg-card, text-muted, bg-success-soft ...) instead of hard-coded colors so
+   light and dark stay in sync. Brand: barangay green with a warm "raket" orange accent. All text pairs are
+   at least 4.5:1. */
+:root {
+  color-scheme: light;
+  --background: #f5f6f3;
+  --foreground: #17201b;
+  --muted: #5c6660;
+  --card: #ffffff;
+  --border: rgb(0 0 0 / 0.09);
+  --field-border: #8a948e;
+  --hover-tint: rgb(0 0 0 / 0.045);
+  --ring: #17201b;
+
+  --primary: #1f6b45;
+  --primary-foreground: #ffffff;
+  --primary-hover: #17573a;
+  --accent: #fde9d6;
+  --accent-foreground: #8a3d06;
+
+  --success: #1b684c;
+  --success-soft: #e2f0e9;
+  --warning: #7f5110;
+  --warning-soft: #fbecd2;
+  --danger: #983244;
+  --danger-soft: #f8e6e8;
+  --info: #1d5d84;
+  --info-soft: #e4eff6;
+  --neutral: #5c6660;
+  --neutral-soft: rgb(0 0 0 / 0.05);
+
+  --rail: #ffffff;
+  --rail-active: #1f6b45;
+  --rail-active-foreground: #ffffff;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0f1412;
+  --foreground: #eef2ef;
+  --muted: #a3aea8;
+  --card: #18201c;
+  --border: rgb(255 255 255 / 0.1);
+  --field-border: #6f7a74;
+  --hover-tint: rgb(255 255 255 / 0.06);
+  --ring: #eef2ef;
+
+  --primary: #4fbf86;
+  --primary-foreground: #0b1410;
+  --primary-hover: #6fd19e;
+  --accent: #3a2412;
+  --accent-foreground: #ffc89a;
+
+  --success: #7fd6ad;
+  --success-soft: #173326;
+  --warning: #f2c57c;
+  --warning-soft: #3a2c12;
+  --danger: #f2a3b0;
+  --danger-soft: #3b1a20;
+  --info: #9cc9ea;
+  --info-soft: #14293a;
+  --neutral: #a3aea8;
+  --neutral-soft: rgb(255 255 255 / 0.06);
+
+  --rail: #141b17;
+  --rail-active: #4fbf86;
+  --rail-active-foreground: #0b1410;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-field-border: var(--field-border);
+  --color-hover-tint: var(--hover-tint);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-rail: var(--rail);
+  --color-rail-active: var(--rail-active);
+  --color-rail-active-foreground: var(--rail-active-foreground);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}

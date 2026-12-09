@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+import { normalizeQuery } from '@/lib/data/directory'
+import { friendlyDbError } from '@/lib/data/db-errors'
+import { mapDashboardStats } from '@/lib/data/admin'
+import { parseSubServices } from '@/lib/domain/worker-profile'
+
+describe('directory query', () => {
+  it('drops unknown trades and strips filter syntax', () => {
+    expect(normalizeQuery({ trade: 'ROCKET_SCIENCE', purok: ' Purok 1%,() ' })).toEqual({ trade: null, subService: '', purok: 'Purok 1' })
+    expect(normalizeQuery({ trade: 'CARPENTRY_MASONRY' }).trade).toBe('CARPENTRY_MASONRY')
+  })
+})
+
+describe('database errors', () => {
+  it('maps trigger prefixes and hides unknown errors', () => {
+    expect(friendlyDbError({ code: 'P0001', message: 'booking locked: COMPLETED is final' })).toBe('This booking is already closed.')
+    expect(friendlyDbError({ code: 'P0001', message: 'not allowed: only an administrator resolves reports' })).toBe(
+      'Only an administrator resolves reports.'
+    )
+    expect(friendlyDbError({ code: 'XX000', message: 'secret internals' })).not.toContain('secret')
+  })
+})
+
+describe('dashboard stats', () => {
+  it('maps the RPC result', () => {
+    const s = mapDashboardStats({ residents: 4, workers: '2', bookings_by_status: { PENDING: 1 }, average_rating: '4.5' })
+    expect(s).toMatchObject({ residents: 4, workers: 2, bookingsByStatus: { PENDING: 1 }, averageRating: 4.5, openReports: 0 })
+    expect(mapDashboardStats(null)).toBeNull()
+  })
+})
+
+describe('sub-services', () => {
+  it('splits, trims and removes duplicates', () => {
+    expect(parseSubServices('Pipe repair, leak , ,Pipe repair')).toEqual(['Pipe repair', 'leak'])
+  })
+})
