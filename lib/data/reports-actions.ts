@@ -1,5 +1,6 @@
 'use server'
 
+import { DEMO_NOTICE, isDemoMode } from '@/lib/demo/mode'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentProfile } from '@/lib/auth/session'
 import { isOneOf, REPORT_TARGETS } from '@/lib/domain/enums'
@@ -9,6 +10,7 @@ import { friendlyDbError } from './db-errors'
 
 // S7/A7 Report Profile or Review: "Click Report and select a reason" -> saved with status OPEN.
 export async function fileReport(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   const profile = await getCurrentProfile()
   if (!profile || profile.role !== 'RESIDENT') return fail('Only residents can file reports.')
 

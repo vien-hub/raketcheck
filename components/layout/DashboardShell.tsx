@@ -3,6 +3,7 @@ import type { CurrentProfile } from '@/lib/auth/session'
 import { ROLE_LABEL } from '@/lib/domain/enums'
 import { NAV_ITEMS } from '@/lib/nav'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
+import { isDemoMode } from '@/lib/demo/mode'
 import { Brand } from './Brand'
 import { NavLinks } from './NavLinks'
 
@@ -47,6 +48,11 @@ export default function DashboardShell({
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:py-10">
+        {isDemoMode() && (
+          <p className="mb-6 rounded-xl bg-accent px-3 py-2 text-sm text-accent-foreground">
+            Preview mode with sample data. Changes are not saved. Sign out to switch role.
+          </p>
+        )}
         <header className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-8">
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>

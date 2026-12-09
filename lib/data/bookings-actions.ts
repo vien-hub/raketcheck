@@ -1,5 +1,6 @@
 'use server'
 
+import { DEMO_NOTICE, isDemoMode } from '@/lib/demo/mode'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentProfile } from '@/lib/auth/session'
@@ -10,6 +11,7 @@ import { friendlyDbError } from './db-errors'
 
 // S5 Send Booking Request (resident).
 export async function sendBookingRequest(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   const profile = await getCurrentProfile()
   if (!profile || profile.role !== 'RESIDENT') return fail('Only residents can send booking requests.')
 
@@ -38,6 +40,7 @@ export async function sendBookingRequest(_prev: ActionState, form: FormData): Pr
 // S5/S6/A6: accept, decline, cancel, mark as done, confirm completion. One action for all, checked by the
 // same rules as the database trigger so the user gets a clear message first.
 export async function updateBooking(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   const profile = await getCurrentProfile()
   if (!profile) return fail('Sign in again.')
   const actor = profile.role === 'RESIDENT' ? 'resident' : profile.role === 'SKILLED_WORKER' ? 'worker' : null
@@ -78,6 +81,7 @@ export async function updateBooking(_prev: ActionState, form: FormData): Promise
 
 // S6/A5 Rate Worker (Rating.stars 1..5 and a comment).
 export async function rateWorker(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   const profile = await getCurrentProfile()
   if (!profile || profile.role !== 'RESIDENT') return fail('Only residents can rate workers.')
 

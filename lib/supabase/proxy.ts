@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isPublicPath, isRole, ROLE_HOME, roleForPath } from '@/lib/auth/roles'
 import type { Database } from '@/types/database.types'
+import { DEMO_ROLE_COOKIE, isDemoMode } from '@/lib/demo/mode'
 
 // Runs on every page request (see proxy.ts):
 //  1. refreshes the Supabase session cookie,
@@ -10,6 +11,7 @@ import type { Database } from '@/types/database.types'
 //  4. signs out DEACTIVATED and SUSPENDED accounts (A2 Log In).
 // The database (RLS) is still the real gatekeeper; this only guides navigation.
 export async function updateSession(request: NextRequest) {
+  if (isDemoMode()) return demoSession(request)
   let response = NextResponse.next({ request })
 
   const supabase = createServerClient<Database>(
@@ -65,4 +67,22 @@ export async function updateSession(request: NextRequest) {
   if (moduleRole && moduleRole !== profile.role) return redirectTo(home)
 
   return response
+}
+
+// Preview mode (lib/demo/mode.ts): the chosen sample role lives in a cookie; same routing rules as above.
+function demoSession(request: NextRequest) {
+  const { pathname } = request.nextUrl
+  const role = request.cookies.get(DEMO_ROLE_COOKIE)?.value
+  const go = (path: string) => {
+    const url = request.nextUrl.clone()
+    url.pathname = path
+    url.search = ''
+    return NextResponse.redirect(url)
+  }
+  if (!isRole(role)) return isPublicPath(pathname) ? NextResponse.next() : go('/login')
+  const home = ROLE_HOME[role]
+  if (pathname === '/login' || pathname === '/register') return go(home)
+  const moduleRole = roleForPath(pathname)
+  if (moduleRole && moduleRole !== role) return go(home)
+  return NextResponse.next()
 }

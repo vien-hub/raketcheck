@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import type { BookingStatus } from '@/lib/domain/enums'
+import { isDemoMode } from '@/lib/demo/mode'
+import { DEMO_RESIDENT_BOOKINGS, DEMO_WORKER_BOOKINGS } from '@/lib/demo/data'
 
 // Reads for "Track My Bookings" (resident) and "View Incoming Booking Requests" (worker). RLS returns only the
 // caller's own bookings. Import from Server Components only.
@@ -21,6 +23,7 @@ const COLUMNS =
   'booking_id, resident_id, worker_id, service_description, preferred_schedule, status, worker_marked_done, created_at'
 
 export async function listBookings(side: 'resident' | 'worker', userId: string): Promise<BookingRow[] | null> {
+  if (isDemoMode()) return side === 'resident' ? DEMO_RESIDENT_BOOKINGS : DEMO_WORKER_BOOKINGS
   const supabase = await createClient()
   const { data: bookings, error } = await supabase
     .from('bookings')

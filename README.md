@@ -44,6 +44,14 @@ npm run dev     # http://localhost:3000
 | `npm test` | Unit tests (Vitest) |
 | `npx tsc --noEmit` | Type check |
 
+## Deploying to Vercel
+
+1. On [vercel.com/new](https://vercel.com/new), import this repository and press **Deploy** (no settings needed).
+2. Without the Supabase variables the site runs in **preview mode**: the login page offers "Explore as Resident /
+   Skilled Worker / Barangay Administrator" with fictional sample data (`lib/demo`), and nothing is saved.
+3. To go live, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_ADMIN_KEY` under
+   Project Settings > Environment Variables, set up the database (above), and redeploy. Preview mode turns off.
+
 ## Project structure
 
 | Path | Contents |
@@ -59,6 +67,7 @@ npm run dev     # http://localhost:3000
 | `lib/domain` | Pure rules from the UML diagrams: enums (Class Diagram C1), booking life cycle, rating and reliability score, upload checks, registration validation |
 | `lib/data` | Database reads and Server Actions per module |
 | `lib/auth`, `lib/supabase` | Roles, session helpers, password rules, Supabase clients |
+| `lib/demo` | Preview mode: sample data used when Supabase is not configured |
 | `lib/nav.ts` | Sidebar links per role |
 | `proxy.ts` | Session refresh and role-based route protection |
 | `types/database.types.ts` | Database types for supabase-js |

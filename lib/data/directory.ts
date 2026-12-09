@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { isOneOf, TRADE_CATEGORIES, type TradeCategory } from '@/lib/domain/enums'
+import { isDemoMode } from '@/lib/demo/mode'
+import { DEMO_WORKERS, demoWorkerProfile } from '@/lib/demo/data'
 
 // S4 Search Worker Directory and View Worker Profile. Reads go through the worker_directory view, which lists
 // only APPROVED workers with ACTIVE accounts, ranked by reliability score ("Update directory ranking", A5).
@@ -29,6 +31,14 @@ export function normalizeQuery(q: DirectoryQuery): { trade: TradeCategory | null
 
 export async function searchWorkers(query: DirectoryQuery): Promise<DirectoryEntry[] | null> {
   const { trade, subService, purok } = normalizeQuery(query)
+  if (isDemoMode()) {
+    return DEMO_WORKERS.filter(
+      (w) =>
+        (!trade || w.tradeCategory === trade) &&
+        (!purok || w.purokZone.toLowerCase().includes(purok.toLowerCase())) &&
+        (!subService || w.subServices.some((s) => s.toLowerCase().includes(subService.toLowerCase())))
+    )
+  }
   const supabase = await createClient()
   let req = supabase
     .from('worker_directory')
@@ -63,6 +73,7 @@ export type WorkerProfile = DirectoryEntry & {
 }
 
 export async function getWorkerProfile(workerId: string): Promise<WorkerProfile | null> {
+  if (isDemoMode()) return demoWorkerProfile(workerId)
   const supabase = await createClient()
   const { data: w } = await supabase.from('worker_directory').select('*').eq('worker_id', workerId).maybeSingle()
   if (!w) return null

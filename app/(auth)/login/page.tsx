@@ -1,5 +1,9 @@
 import Link from 'next/link'
 import { AuthCard } from '@/components/auth/AuthCard'
+import { buttonClass } from '@/components/ui'
+import { isDemoMode } from '@/lib/demo/mode'
+import { ROLE_LABEL, ROLES } from '@/lib/domain/enums'
+import { enterDemo } from './actions'
 import { LoginForm } from './LoginForm'
 
 const NOTICES: Record<string, string> = {
@@ -19,7 +23,22 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
           {text}
         </p>
       )}
-      <LoginForm />
+      {isDemoMode() ? (
+        <div className="flex flex-col gap-3">
+          <p className="rounded-xl bg-accent px-3 py-2 text-sm text-accent-foreground">
+            Preview mode: the database is not connected yet, so you can explore every screen with sample data. Nothing
+            you do is saved.
+          </p>
+          {ROLES.map((role) => (
+            <form key={role} action={enterDemo}>
+              <input type="hidden" name="role" value={role} />
+              <button className={buttonClass(role === 'RESIDENT' ? 'primary' : 'outline', 'w-full')}>Explore as {ROLE_LABEL[role]}</button>
+            </form>
+          ))}
+        </div>
+      ) : (
+        <LoginForm />
+      )}
       <div className="mt-6 flex flex-wrap justify-between gap-2 text-sm">
         <Link href="/register" className="font-semibold text-primary hover:underline">
           Create an account

@@ -1,5 +1,6 @@
 'use server'
 
+import { DEMO_NOTICE, isDemoMode } from '@/lib/demo/mode'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentProfile } from '@/lib/auth/session'
@@ -16,6 +17,7 @@ async function requireWorker() {
 
 // A3 first step / A8 Manage Profile: trade category, sub-services, rates, bio; and the profile row's purok/contact.
 export async function updateWorkerProfile(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   const profile = await requireWorker()
   if (!profile) return fail('Only skilled workers can edit a worker profile.')
 
@@ -46,6 +48,7 @@ export async function updateWorkerProfile(_prev: ActionState, form: FormData): P
 // S2/A3 Upload ID and Barangay Clearance. Needs the data privacy consent; files go to the PRIVATE bucket.
 // When both documents are present the database sets the status to PENDING (re-review after a rejection).
 export async function uploadDocuments(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   const profile = await requireWorker()
   if (!profile) return fail('Only skilled workers can upload verification documents.')
   if (form.get('consent') !== 'on') return fail('You need to agree to the data privacy notice to continue.')
@@ -86,6 +89,7 @@ export async function uploadDocuments(_prev: ActionState, form: FormData): Promi
 
 // A8 Manage Portfolio: add a photo (0..3).
 export async function addPortfolioPhoto(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   const profile = await requireWorker()
   if (!profile) return fail('Only skilled workers have a portfolio.')
 
@@ -112,6 +116,7 @@ export async function addPortfolioPhoto(_prev: ActionState, form: FormData): Pro
 }
 
 export async function removePortfolioPhoto(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   const profile = await requireWorker()
   if (!profile) return fail('Only skilled workers have a portfolio.')
   const photoId = String(form.get('photoId') ?? '')

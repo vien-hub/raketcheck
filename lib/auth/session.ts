@@ -3,6 +3,9 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { isRole, ROLE_HOME } from '@/lib/auth/roles'
 import type { Role } from '@/lib/domain/enums'
+import { cookies } from 'next/headers'
+import { DEMO_ROLE_COOKIE, isDemoMode } from '@/lib/demo/mode'
+import { DEMO_PROFILES } from '@/lib/demo/data'
 
 export type CurrentProfile = {
   id: string
@@ -18,6 +21,10 @@ export type CurrentProfile = {
 // The signed-in user's profile, or null when signed out, not ACTIVE, or without a profile row.
 // Wrapped in cache(): within one request the round trips are made once.
 export const getCurrentProfile = cache(async function getCurrentProfile(): Promise<CurrentProfile | null> {
+  if (isDemoMode()) {
+    const role = (await cookies()).get(DEMO_ROLE_COOKIE)?.value
+    return isRole(role) ? DEMO_PROFILES[role] : null
+  }
   const supabase = await createClient()
   const { data: userData } = await supabase.auth.getUser()
   const user = userData.user

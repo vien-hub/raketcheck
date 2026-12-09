@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import type { DocumentType, TradeCategory, VerificationStatus } from '@/lib/domain/enums'
+import { isDemoMode } from '@/lib/demo/mode'
+import { DEMO_MY_WORKER } from '@/lib/demo/data'
 
 // The signed-in worker's own record: profile fields, verification status (View Verification Status),
 // uploaded documents, portfolio and ratings (View Ratings and Score). Import from Server Components only.
@@ -21,6 +23,7 @@ export type MyWorker = {
 }
 
 export async function getMyWorker(workerId: string): Promise<MyWorker | null> {
+  if (isDemoMode()) return DEMO_MY_WORKER
   const supabase = await createClient()
   const { data: w } = await supabase.from('skilled_workers').select('*').eq('worker_id', workerId).maybeSingle()
   if (!w) return null

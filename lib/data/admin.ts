@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import type { AccountStatus, DocumentType, ReportStatus, ReportTarget, Role, TradeCategory } from '@/lib/domain/enums'
 import type { Json } from '@/types/database.types'
+import { isDemoMode } from '@/lib/demo/mode'
+import { DEMO_AUDIT, DEMO_REPORTS, DEMO_STATS, DEMO_USERS, DEMO_VERIFICATION_QUEUE } from '@/lib/demo/data'
 
 // Reads for the Barangay Administrator (Livelihood Desk). RLS lets only administrators see these rows.
 // Import from Server Components only.
@@ -21,6 +23,7 @@ export type VerificationItem = {
 const SIGNED_URL_SECONDS = 10 * 60
 
 export async function getVerificationQueue(): Promise<VerificationItem[] | null> {
+  if (isDemoMode()) return DEMO_VERIFICATION_QUEUE
   const supabase = await createClient()
   const { data: workers, error } = await supabase
     .from('skilled_workers')
@@ -77,6 +80,7 @@ export type ReportItem = {
 }
 
 export async function getReports(status: ReportStatus | 'ALL' = 'OPEN'): Promise<ReportItem[] | null> {
+  if (isDemoMode()) return DEMO_REPORTS.filter((r) => status === 'ALL' || r.status === status)
   const supabase = await createClient()
   let req = supabase
     .from('reports')
@@ -132,6 +136,10 @@ export type UserRow = {
 }
 
 export async function listUsers(search = ''): Promise<UserRow[] | null> {
+  if (isDemoMode()) {
+    const t = search.trim().toLowerCase()
+    return DEMO_USERS.filter((u) => !t || u.fullName.toLowerCase().includes(t) || u.email.includes(t))
+  }
   const supabase = await createClient()
   const term = search.trim().slice(0, 60).replace(/[%_,()]/g, '')
   let req = supabase
@@ -167,6 +175,7 @@ export type AuditEntry = {
 export const AUDIT_PAGE_SIZE = 200
 
 export async function getAuditLog(): Promise<AuditEntry[] | null> {
+  if (isDemoMode()) return DEMO_AUDIT
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('audit_logs')
@@ -225,6 +234,7 @@ export function mapDashboardStats(raw: unknown): DashboardStats | null {
 }
 
 export async function getDashboardStats(): Promise<DashboardStats | null> {
+  if (isDemoMode()) return DEMO_STATS
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('dashboard_stats')
   if (error) return null

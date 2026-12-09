@@ -1,11 +1,13 @@
 'use server'
 
+import { DEMO_NOTICE, isDemoMode } from '@/lib/demo/mode'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { passwordProblem } from '@/lib/auth/password-policy'
 import { fail, type ActionState } from '@/lib/data/action-state'
 
 export async function updatePassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   const password = String(formData.get('password') ?? '')
   const problem = passwordProblem(password)
   if (problem) return fail(problem)

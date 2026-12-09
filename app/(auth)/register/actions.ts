@@ -1,5 +1,6 @@
 'use server'
 
+import { DEMO_NOTICE, isDemoMode } from '@/lib/demo/mode'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { validateRegistration, type RegistrationInput } from '@/lib/domain/registration'
@@ -12,6 +13,7 @@ export type RegisterState = {
 // A1 Register Account (UserAccount.register()). The database trigger on auth.users creates the profile row
 // (and the skilled_workers row for workers) in the same step; Supabase Auth sends the confirmation email.
 export async function register(_prev: RegisterState, formData: FormData): Promise<RegisterState> {
+  if (isDemoMode()) return { errors: { form: DEMO_NOTICE }, sentTo: null }
   const result = validateRegistration(Object.fromEntries(formData))
   if (!result.ok) return { errors: result.errors, sentTo: null }
   const v = result.value

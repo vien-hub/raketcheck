@@ -1,5 +1,6 @@
 'use server'
 
+import { DEMO_NOTICE, isDemoMode } from '@/lib/demo/mode'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getAdminClientForHeadAdmin } from '@/lib/supabase/admin'
@@ -17,6 +18,7 @@ async function requireAdmin() {
 
 // S3/A3 Approve or Reject Registration (Administrator.reviewRegistration(workerId, approve, remarks)).
 export async function reviewRegistration(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   if (!(await requireAdmin())) return fail('Only administrators can review registrations.')
   const workerId = String(form.get('workerId') ?? '')
   const approve = form.get('decision') === 'approve'
@@ -36,6 +38,7 @@ export async function reviewRegistration(_prev: ActionState, form: FormData): Pr
 
 // S7/A7 Review Reports -> Dismiss, or Suspend Account <<extend>> [violation confirmed].
 export async function resolveReport(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   if (!(await requireAdmin())) return fail('Only administrators can resolve reports.')
   const reportId = String(form.get('reportId') ?? '')
   const decision = String(form.get('decision') ?? '')
@@ -65,6 +68,7 @@ export async function resolveReport(_prev: ActionState, form: FormData): Promise
 
 // S8 Manage User Accounts (Administrator.manageAccount(userId, status)).
 export async function manageAccount(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   if (!(await requireAdmin())) return fail('Only administrators can manage accounts.')
   const userId = String(form.get('userId') ?? '')
   const status = String(form.get('status') ?? '')
@@ -79,6 +83,7 @@ export async function manageAccount(_prev: ActionState, form: FormData): Promise
 
 // S8 Assign User Roles (Administrator.assignRole(userId, role)).
 export async function assignRole(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   if (!(await requireAdmin())) return fail('Only administrators can assign roles.')
   const userId = String(form.get('userId') ?? '')
   const role = String(form.get('role') ?? '')
@@ -94,6 +99,7 @@ export async function assignRole(_prev: ActionState, form: FormData): Promise<Ac
 // UC1 Provision Administrator Account <<extend>> Manage User Accounts [head Administrator].
 // Creating an Auth user needs the server-side admin key, so this is the one place it is used.
 export async function provisionAdministrator(_prev: ActionState, form: FormData): Promise<ActionState> {
+  if (isDemoMode()) return fail(DEMO_NOTICE)
   const ctx = await getAdminClientForHeadAdmin().catch(() => null)
   if (!ctx) return fail('Only the head administrator can provision administrator accounts.')
 
