@@ -5,7 +5,14 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentProfile } from '@/lib/auth/session'
 import { isOneOf, TRADE_CATEGORIES, type DocumentType } from '@/lib/domain/enums'
-import { checkDocument, checkPortfolioPhoto } from '@/lib/domain/uploads'
+import {
+  checkDocument,
+  checkPortfolioPhoto,
+  documentPath,
+  isOwnDocumentPath,
+  isOwnPhotoPath,
+  MAX_PORTFOLIO_PHOTOS,
+} from '@/lib/domain/uploads'
 import { parseSubServices } from '@/lib/domain/worker-profile'
 import { done, fail, type ActionState } from './action-state'
 import { friendlyDbError } from './db-errors'
@@ -47,47 +54,77 @@ export async function updateWorkerProfile(_prev: ActionState, form: FormData): P
 
 // S2/A3 Upload ID and Barangay Clearance. Needs the data privacy consent; files go to the PRIVATE bucket.
 // When both documents are present the database sets the status to PENDING (re-review after a rejection).
+//
+// Two ways in, both checked the same way:
+//   - the browser already uploaded the file to Storage (components/ui/UploadActionForm.tsx) and sends only the
+//     object path in "<field>Path"; this is what runs on Vercel, where a request body is capped at 4.5 MB;
+//   - or the form sends the File itself (fallback when JavaScript is off), and the server uploads it.
 export async function uploadDocuments(_prev: ActionState, form: FormData): Promise<ActionState> {
   if (isDemoMode()) return fail(DEMO_NOTICE)
   const profile = await requireWorker()
   if (!profile) return fail('Only skilled workers can upload verification documents.')
   if (form.get('consent') !== 'on') return fail('You need to agree to the data privacy notice to continue.')
 
-  const files: { type: DocumentType; file: File | null; label: string }[] = [
-    { type: 'GOVERNMENT_ID', file: form.get('governmentId') as File | null, label: 'government ID' },
-    { type: 'BARANGAY_CLEARANCE', file: form.get('barangayClearance') as File | null, label: 'barangay clearance' },
-  ]
-  const chosen = files.filter((f) => f.file && f.file.size > 0)
-  if (chosen.length === 0) return fail('Choose your government ID and barangay clearance.')
-
   const supabase = await createClient()
+  const { data: me } = await supabase.from('skilled_workers').select('trade_category').eq('worker_id', profile.id).maybeSingle()
+  if (!me?.trade_category) return fail('Set your trade category in Profile and Portfolio first.')
+
+  const fields: { type: DocumentType; field: string; label: string }[] = [
+    { type: 'GOVERNMENT_ID', field: 'governmentId', label: 'government ID' },
+    { type: 'BARANGAY_CLEARANCE', field: 'barangayClearance', label: 'barangay clearance' },
+  ]
   const consentAt = new Date().toISOString()
-  for (const { type, file, label } of chosen) {
-    const check = checkDocument(file, label)
-    if (!check.ok) return fail(check.reason)
-    const path = `${profile.id}/${type.toLowerCase()}.${check.extension}`
-    const { error: upErr } = await supabase.storage
-      .from('verification-docs')
-      .upload(path, file!, { upsert: true, contentType: file!.type })
-    if (upErr) return fail(`We could not upload your ${label}. Try again.`)
-    const { error } = await supabase
+  let saved = 0
+
+  for (const { type, field, label } of fields) {
+    let path = String(form.get(`${field}Path`) ?? '')
+    const file = form.get(field)
+
+    if (path) {
+      if (!isOwnDocumentPath(path, profile.id, type)) return fail(`The ${label} upload is not valid. Try again.`)
+      if (!(await objectExists(supabase, 'verification-docs', path))) return fail(`We could not find your ${label}. Upload it again.`)
+    } else if (file instanceof File && file.size > 0) {
+      const check = checkDocument(file, label)
+      if (!check.ok) return fail(check.reason)
+      path = documentPath(profile.id, type, check.extension)
+      const { error: upErr } = await supabase.storage
+        .from('verification-docs')
+        .upload(path, file, { upsert: true, contentType: file.type })
+      if (upErr) return fail(`We could not upload your ${label}. Try again.`)
+    } else {
+      continue
+    }
+
+    // Insert the first time, update on a re-upload. (Not an upsert: the worker may not rewrite worker_id or
+    // document_type, and an upsert would ask for that right.)
+    const { data: existing } = await supabase
       .from('verification_documents')
-      .upsert(
-        { worker_id: profile.id, document_type: type, file_path: path, consent_at: consentAt, uploaded_at: consentAt },
-        { onConflict: 'worker_id,document_type' }
-      )
+      .select('document_id')
+      .eq('worker_id', profile.id)
+      .eq('document_type', type)
+      .maybeSingle()
+    const { error } = existing
+      ? await supabase
+          .from('verification_documents')
+          .update({ file_path: path, consent_at: consentAt, uploaded_at: consentAt })
+          .eq('document_id', existing.document_id)
+      : await supabase
+          .from('verification_documents')
+          .insert({ worker_id: profile.id, document_type: type, file_path: path, consent_at: consentAt })
     if (error) return fail(friendlyDbError(error))
+    saved++
   }
+  if (saved === 0) return fail('Choose your government ID and barangay clearance.')
 
   revalidatePath('/worker', 'layout')
   return done(
-    chosen.length === 2
+    saved === 2
       ? 'Documents uploaded. The Livelihood Desk will review them.'
       : 'Document uploaded. Upload the other one to submit for review.'
   )
 }
 
-// A8 Manage Portfolio: add a photo (0..3).
+// A8 Manage Portfolio: add a photo (0..3). Same two ways in as uploadDocuments ("photoPath" or the File).
 export async function addPortfolioPhoto(_prev: ActionState, form: FormData): Promise<ActionState> {
   if (isDemoMode()) return fail(DEMO_NOTICE)
   const profile = await requireWorker()
@@ -98,13 +135,24 @@ export async function addPortfolioPhoto(_prev: ActionState, form: FormData): Pro
     .from('portfolio_photos')
     .select('photo_id', { count: 'exact', head: true })
     .eq('worker_id', profile.id)
-  const file = form.get('photo') as File | null
-  const check = checkPortfolioPhoto(file, count ?? 0)
-  if (!check.ok) return fail(check.reason)
 
-  const path = `${profile.id}/${crypto.randomUUID()}.${check.extension}`
-  const { error: upErr } = await supabase.storage.from('portfolio').upload(path, file!, { contentType: file!.type })
-  if (upErr) return fail('We could not upload the photo. Try again.')
+  let path = String(form.get('photoPath') ?? '')
+  if (path) {
+    if ((count ?? 0) >= MAX_PORTFOLIO_PHOTOS) {
+      await supabase.storage.from('portfolio').remove([path])
+      return fail(`You can have up to ${MAX_PORTFOLIO_PHOTOS} portfolio photos. Remove one first.`)
+    }
+    if (!isOwnPhotoPath(path, profile.id)) return fail('That upload is not valid. Try again.')
+    if (!(await objectExists(supabase, 'portfolio', path))) return fail('We could not find the photo. Upload it again.')
+  } else {
+    const file = form.get('photo') as File | null
+    const check = checkPortfolioPhoto(file, count ?? 0)
+    if (!check.ok) return fail(check.reason)
+    path = `${profile.id}/${crypto.randomUUID()}.${check.extension}`
+    const { error: upErr } = await supabase.storage.from('portfolio').upload(path, file!, { contentType: file!.type })
+    if (upErr) return fail('We could not upload the photo. Try again.')
+  }
+
   const { error } = await supabase.from('portfolio_photos').insert({ worker_id: profile.id, file_path: path })
   if (error) {
     await supabase.storage.from('portfolio').remove([path])
@@ -113,6 +161,12 @@ export async function addPortfolioPhoto(_prev: ActionState, form: FormData): Pro
 
   revalidatePath('/worker/profile')
   return done('Photo added.')
+}
+
+async function objectExists(supabase: Awaited<ReturnType<typeof createClient>>, bucket: string, path: string): Promise<boolean> {
+  const slash = path.lastIndexOf('/')
+  const { data } = await supabase.storage.from(bucket).list(path.slice(0, slash), { search: path.slice(slash + 1), limit: 5 })
+  return (data ?? []).some((o) => o.name === path.slice(slash + 1))
 }
 
 export async function removePortfolioPhoto(_prev: ActionState, form: FormData): Promise<ActionState> {

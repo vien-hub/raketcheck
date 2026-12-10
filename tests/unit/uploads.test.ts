@@ -21,3 +21,32 @@ describe('portfolio checks (A8)', () => {
     expect(checkPortfolioPhoto({ type: 'application/pdf', size: 10 }, 0).ok).toBe(false)
   })
 })
+
+import { documentPath, isOwnDocumentPath, isOwnPhotoPath } from '@/lib/domain/uploads'
+
+describe('upload object paths', () => {
+  const me = '11111111-2222-4333-8444-555555555555'
+  const other = '99999999-2222-4333-8444-555555555555'
+  const photo = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
+
+  it('builds and accepts the worker’s own document path', () => {
+    const p = documentPath(me, 'GOVERNMENT_ID', 'pdf')
+    expect(p).toBe(`${me}/government_id.pdf`)
+    expect(isOwnDocumentPath(p, me, 'GOVERNMENT_ID')).toBe(true)
+  })
+
+  it('refuses another worker’s folder, the wrong type, and path tricks', () => {
+    expect(isOwnDocumentPath(`${other}/government_id.pdf`, me, 'GOVERNMENT_ID')).toBe(false)
+    expect(isOwnDocumentPath(`${me}/government_id.pdf`, me, 'BARANGAY_CLEARANCE')).toBe(false)
+    expect(isOwnDocumentPath(`${me}/../${other}/government_id.pdf`, me, 'GOVERNMENT_ID')).toBe(false)
+    expect(isOwnDocumentPath(`${me}/government_id.exe`, me, 'GOVERNMENT_ID')).toBe(false)
+    expect(isOwnDocumentPath(`${me}/government_id.pdf`, '.*', 'GOVERNMENT_ID')).toBe(false)
+  })
+
+  it('accepts only uuid-named JPG or PNG photos in the worker’s folder', () => {
+    expect(isOwnPhotoPath(`${me}/${photo}.jpg`, me)).toBe(true)
+    expect(isOwnPhotoPath(`${me}/${photo}.pdf`, me)).toBe(false)
+    expect(isOwnPhotoPath(`${other}/${photo}.png`, me)).toBe(false)
+    expect(isOwnPhotoPath(`${me}/x.png`, me)).toBe(false)
+  })
+})

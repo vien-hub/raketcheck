@@ -2,6 +2,8 @@
 
 import { DEMO_NOTICE, isDemoMode } from '@/lib/demo/mode'
 import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { ROLE_HOME } from '@/lib/auth/roles'
 import { createClient } from '@/lib/supabase/server'
 import { validateRegistration, type RegistrationInput } from '@/lib/domain/registration'
 
@@ -32,5 +34,7 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
   // Supabase returns a user with no identities when the email is already registered.
   if (data.user && data.user.identities?.length === 0) return { errors: { email: 'That email is already in use.' }, sentTo: null }
 
+  // "Confirm email" switched off in Supabase (handy while testing): the user is signed in already.
+  if (data.session) redirect(ROLE_HOME[v.role])
   return { errors: {}, sentTo: v.email }
 }

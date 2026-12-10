@@ -28,9 +28,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<your Supabase anon key>
 Server-only variables (no `NEXT_PUBLIC_` prefix): `SUPABASE_ADMIN_KEY` (the service role key, used only to
 provision administrator accounts) and `SITE_URL` (used in email links when the request has no origin).
 
-Set up the database once: run the files in `docs/database` in the order given in its README, in the Supabase
-SQL Editor. In Supabase Auth, set the email templates' confirm and reset links to
-`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email` and `...&type=recovery`.
+Set up the database once: see **Connect the backend** below.
 
 ```bash
 npm run dev     # http://localhost:3000
@@ -43,14 +41,51 @@ npm run dev     # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm test` | Unit tests (Vitest) |
 | `npx tsc --noEmit` | Type check |
+| `npm run db:setup-file` | Rebuild `docs/database/setup.sql` after editing a database script |
 
 ## Deploying to Vercel
 
 1. On [vercel.com/new](https://vercel.com/new), import this repository and press **Deploy** (no settings needed).
 2. Without the Supabase variables the site runs in **preview mode**: the login page offers "Explore as Resident /
    Skilled Worker / Barangay Administrator" with fictional sample data (`lib/demo`), and nothing is saved.
-3. To go live, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_ADMIN_KEY` under
-   Project Settings > Environment Variables, set up the database (above), and redeploy. Preview mode turns off.
+3. To make it save for real, follow **Connect the backend** below. Preview mode turns off by itself.
+
+## Connect the backend (Supabase), step by step
+
+The backend is the Supabase database plus the Server Actions in `lib/data/*-actions.ts`. It is all written; it
+only needs a Supabase project to run on. About 10 minutes:
+
+1. **Make a Supabase project.** On [supabase.com](https://supabase.com) > New project. Pick any name and a
+   database password (keep it), region Southeast Asia (Singapore).
+2. **Create the tables.** Supabase > **SQL Editor** > New query. Paste all of `docs/database/setup.sql`, press
+   **Run**. It should say "Success. No rows returned".
+3. **Copy the keys.** Supabase > **Project Settings > API Keys** (or **Connect**). You need the Project URL, the
+   `anon` / publishable key, and the `service_role` / secret key.
+4. **Give them to Vercel.** Vercel > your project > **Settings > Environment Variables**, add:
+
+   | Name | Value |
+   | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | Project URL, like `https://abcd1234.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the anon / publishable key |
+   | `SUPABASE_ADMIN_KEY` | the service_role / secret key (never share it, never put it in code) |
+   | `SITE_URL` | your Vercel address, like `https://raketcheck.vercel.app` |
+
+   Then **Deployments > ... > Redeploy**. For your own computer, put the same lines in `.env.local`.
+5. **Tell Supabase your site address.** Supabase > **Authentication > URL Configuration**: Site URL = your Vercel
+   address; under Redirect URLs add `https://<your-site>/**` and `http://localhost:3000/**`.
+6. **While testing, skip email confirmation** (Supabase's free email sender allows only a few emails per hour):
+   **Authentication > Sign In / Providers > Email**, turn off **Confirm email**. Turn it back on before real use.
+7. **Check it.** Open `https://<your-site>/api/health`. You want `"ready": true`. If a check says `missing`, the
+   step above it was skipped.
+8. **Make the first administrator.** Register on the site as a Resident with your admin email. In the SQL Editor,
+   open `docs/database/seed.sql`, replace `head.admin@raketcheck.test` with that email (2 places), run it, then log
+   in again. You are now the head administrator and can add more administrators from **Admin > Users**.
+
+Then try the full flow with three accounts: a worker fills in Profile, uploads ID and clearance; the admin
+approves in Verification; a resident finds the worker, books; the worker accepts and marks done; the resident
+confirms and rates; the resident reports; the admin resolves the report.
+
+Already set up the database before December 10, 2026? Run `docs/database/migrations/001_backend_fixes.sql` once.
 
 ## Project structure
 
@@ -70,8 +105,9 @@ npm run dev     # http://localhost:3000
 | `lib/demo` | Preview mode: sample data used when Supabase is not configured |
 | `lib/nav.ts` | Sidebar links per role |
 | `proxy.ts` | Session refresh and role-based route protection |
+| `app/api/health` | Setup check: which backend setup steps are done |
 | `types/database.types.ts` | Database types for supabase-js |
-| `docs/database` | `schema.sql`, `triggers.sql`, `rls.sql`, `storage.sql`, `seed.sql`, a local rules test, and the order to run them (9 tables) |
+| `docs/database` | `setup.sql` (one-paste setup, generated from `schema.sql`, `triggers.sql`, `rls.sql`, `storage.sql`), `seed.sql`, `migrations/`, a local rules test (9 tables) |
 | `docs/diagrams` | The UML diagrams (use case, sequence, activity, class) this code was built from |
 | `docs/documentation.md` | Scope, actors, how each diagram maps to the code, onboarding |
 | `tests/unit` | Unit tests for `lib/domain` and the pure helpers in `lib/data` |

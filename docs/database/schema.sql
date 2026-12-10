@@ -157,7 +157,8 @@ SELECT
   w.service_rates,
   w.bio,
   w.reliability_score,
-  w.completed_jobs
+  w.completed_jobs,
+  lower(array_to_string(w.sub_services, ' ')) AS services_text   -- for "contains" search on sub-services
 FROM public.skilled_workers w
 JOIN public.profiles p ON p.user_id = w.worker_id
 WHERE w.verification_status = 'APPROVED'

@@ -49,7 +49,13 @@ export default async function WorkerProfilePage() {
           </ul>
         )}
         {worker.photos.length < MAX_PORTFOLIO_PHOTOS && (
-          <ActionForm action={addPortfolioPhoto} submitLabel="Add photo" pendingLabel="Uploading…">
+          <ActionForm
+            action={addPortfolioPhoto}
+            submitLabel="Add photo"
+            pendingLabel="Uploading…"
+            ownerId={profile.id}
+            uploads={[{ field: 'photo', label: 'photo', kind: 'photo' }]}
+          >
             <Input label="Photo of your past work" name="photo" type="file" accept="image/jpeg,image/png" hint="JPG or PNG, up to 5 MB." />
           </ActionForm>
         )}

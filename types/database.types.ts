@@ -72,6 +72,7 @@ export type Database = {
         }
         Relationships: [
           { foreignKeyName: 'skilled_workers_worker_id_fkey'; columns: ['worker_id']; isOneToOne: true; referencedRelation: 'profiles'; referencedColumns: ['user_id'] },
+          { foreignKeyName: 'skilled_workers_reviewed_by_fkey'; columns: ['reviewed_by']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['user_id'] },
         ]
       }
       administrators: {
@@ -185,6 +186,7 @@ export type Database = {
           bio: string
           reliability_score: number
           completed_jobs: number
+          services_text: string
         }
         Relationships: []
       }

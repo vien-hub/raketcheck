@@ -48,7 +48,7 @@ export async function searchWorkers(query: DirectoryQuery): Promise<DirectoryEnt
     .limit(100)
   if (trade) req = req.eq('trade_category', trade)
   if (purok) req = req.ilike('purok_zone', `%${purok}%`)
-  if (subService) req = req.contains('sub_services', [subService])
+  if (subService) req = req.ilike('services_text', `%${subService.toLowerCase()}%`)
 
   const { data, error } = await req
   if (error) return null

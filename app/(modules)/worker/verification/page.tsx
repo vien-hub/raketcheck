@@ -45,7 +45,16 @@ export default async function VerificationPage() {
               (Republic Act No. 10173, Data Privacy Act of 2012.)
             </p>
           </div>
-          <ActionForm action={uploadDocuments} submitLabel="Upload and submit" pendingLabel="Uploading…">
+          <ActionForm
+            action={uploadDocuments}
+            submitLabel="Upload and submit"
+            pendingLabel="Uploading…"
+            ownerId={profile.id}
+            uploads={[
+              { field: 'governmentId', label: 'government ID', kind: 'document', documentType: 'GOVERNMENT_ID' },
+              { field: 'barangayClearance', label: 'barangay clearance', kind: 'document', documentType: 'BARANGAY_CLEARANCE' },
+            ]}
+          >
             <Input label="Government ID" name="governmentId" type="file" accept="image/jpeg,image/png,application/pdf" hint="JPG, PNG or PDF, up to 5 MB." />
             <Input label="Barangay clearance" name="barangayClearance" type="file" accept="image/jpeg,image/png,application/pdf" hint="JPG, PNG or PDF, up to 5 MB." />
             <label className="flex items-start gap-2 text-sm">
