@@ -1,30 +1,53 @@
-import { cn } from "@/lib/utils";
+import { Slot } from 'radix-ui'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { cn } from '@/lib/utils'
 
-// primary = the one main action on a screen. outline = the usual secondary. ghost = quiet tertiary.
-// danger = destructive (decline, cancel, reject, suspend).
-const variants = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
-  outline: "border border-field-border/60 bg-card text-foreground hover:border-field-border hover:bg-hover-tint",
-  ghost: "text-muted hover:bg-hover-tint hover:text-foreground",
-  danger: "border border-danger/30 bg-danger-soft text-danger hover:border-danger/60",
-} as const;
+// shadcn/ui button. primary = the one main action on a screen. outline = the usual secondary.
+// secondary = soft green. ghost = quiet tertiary. danger = destructive (decline, cancel, reject, suspend).
+export const buttonVariants = cva(
+  [
+    'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-semibold whitespace-nowrap select-none',
+    'transition-[color,background-color,border-color,box-shadow,transform] active:translate-y-px',
+    'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+    'disabled:pointer-events-none disabled:opacity-50',
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  ],
+  {
+    variants: {
+      variant: {
+        primary: 'bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary-hover',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/70',
+        outline: 'border border-input bg-card text-foreground shadow-xs hover:bg-accent',
+        ghost: 'text-muted-foreground hover:bg-accent hover:text-foreground',
+        danger: 'border border-danger/25 bg-danger-soft text-danger hover:border-danger/50',
+        link: 'h-auto px-0 text-primary underline-offset-4 hover:underline',
+      },
+      size: {
+        sm: 'h-8 px-3 text-[13px]',
+        default: 'h-9 px-4 max-lg:h-11',
+        lg: 'h-11 px-6 text-[15px]',
+        icon: 'size-9',
+      },
+    },
+    defaultVariants: { variant: 'primary', size: 'default' },
+  }
+)
 
-export type ButtonVariant = keyof typeof variants;
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>
+export type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>['size']>
 
-export const buttonClass = (variant: ButtonVariant = "primary", className?: string) =>
-  cn(
-    "inline-flex h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors select-none max-lg:h-11",
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-    "disabled:pointer-events-none disabled:opacity-50",
-    variants[variant],
-    className
-  );
+/** Button look for a <Link> or <a>: className={buttonClass('outline')}. */
+export const buttonClass = (variant: ButtonVariant = 'primary', className?: string, size: ButtonSize = 'default') =>
+  cn(buttonVariants({ variant, size }), className)
 
 export function Button({
   className,
-  variant = "primary",
-  type = "button",
+  variant = 'primary',
+  size = 'default',
+  asChild = false,
+  type = 'button',
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
-  return <button type={type} className={buttonClass(variant, className)} {...props} />;
+}: React.ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : 'button'
+  return <Comp data-slot="button" type={asChild ? undefined : type} className={cn(buttonVariants({ variant, size }), className)} {...props} />
 }

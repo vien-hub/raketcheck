@@ -39,3 +39,26 @@ export function checkPortfolioPhoto(file: FileLike | null | undefined, currentCo
   }
   return check(file, PHOTO_MIME_TYPES, MAX_PHOTO_BYTES, 'photo')
 }
+
+// ---------- Object paths ----------
+// Files can be uploaded by the browser straight to Supabase Storage (so large files never pass through a Vercel
+// function, which accepts at most 4.5 MB per request). The Server Action then receives only the object path and
+// checks that it is one of the caller's own paths before saving it.
+
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+
+/** verification-docs bucket: "<workerId>/government_id.pdf". */
+export function documentPath(workerId: string, type: 'GOVERNMENT_ID' | 'BARANGAY_CLEARANCE', extension: string): string {
+  return `${workerId}/${type.toLowerCase()}.${extension}`
+}
+
+export function isOwnDocumentPath(path: string, workerId: string, type: 'GOVERNMENT_ID' | 'BARANGAY_CLEARANCE'): boolean {
+  if (!new RegExp(`^${UUID}$`).test(workerId)) return false
+  return new RegExp(`^${workerId}/${type.toLowerCase()}\\.(jpg|png|pdf)$`).test(path)
+}
+
+/** portfolio bucket: "<workerId>/<random uuid>.jpg". */
+export function isOwnPhotoPath(path: string, workerId: string): boolean {
+  if (!new RegExp(`^${UUID}$`).test(workerId)) return false
+  return new RegExp(`^${workerId}/${UUID}\\.(jpg|png)$`).test(path)
+}

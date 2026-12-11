@@ -1,6 +1,8 @@
+import Link from 'next/link'
+import { CalendarX, Search } from 'lucide-react'
 import DashboardShell from '@/components/layout/DashboardShell'
 import { BookingCard } from '@/components/bookings/BookingCard'
-import { CouldNotLoad, EmptyState } from '@/components/ui'
+import { buttonClass, CouldNotLoad, EmptyState } from '@/components/ui'
 import { requireRole } from '@/lib/auth/session'
 import { listBookings } from '@/lib/data/bookings'
 
@@ -14,7 +16,18 @@ export default async function ResidentBookingsPage() {
       {!bookings ? (
         <CouldNotLoad what="your bookings" />
       ) : bookings.length === 0 ? (
-        <EmptyState title="No bookings yet">Find a worker in the directory and send a booking request.</EmptyState>
+        <EmptyState
+          title="No bookings yet"
+          icon={CalendarX}
+          action={
+            <Link href="/resident/directory" className={buttonClass('primary')}>
+              <Search aria-hidden="true" />
+              Find a worker
+            </Link>
+          }
+        >
+          Find a worker in the directory and send a booking request.
+        </EmptyState>
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
           {bookings.map((b) => (

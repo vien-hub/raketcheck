@@ -1,91 +1,144 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /* Dark mode follows the data-theme attribute on <html> (see app/layout.tsx and components/ui/ThemeToggle.tsx). */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-/* Design tokens. Use the token classes (bg-card, text-muted, bg-success-soft ...) instead of hard-coded colors so
-   light and dark stay in sync. Brand: barangay green with a warm "raket" orange accent. All text pairs are
-   at least 4.5:1. */
+/*
+  Design tokens, named the shadcn/ui way (background, card, primary, muted, accent, destructive, border, input,
+  ring, sidebar-*), so components added later with `npx shadcn add <name>` match the rest of the app.
+  RaketCheck extras: success / warning / danger / info (each with a -soft background) for status badges, and
+  `highlight`, the warm "raket" orange used sparingly for tags and callouts.
+  Use the token classes (bg-card, text-muted-foreground, bg-success-soft ...) instead of hard-coded colors so
+  light and dark stay in sync. Text pairs are at least 4.5:1.
+*/
 :root {
   color-scheme: light;
-  --background: #f5f6f3;
-  --foreground: #17201b;
-  --muted: #5c6660;
+  --radius: 0.75rem;
+
+  --background: #f6f7f5;
+  --foreground: #121a16;
   --card: #ffffff;
-  --border: rgb(0 0 0 / 0.09);
-  --field-border: #8a948e;
-  --hover-tint: rgb(0 0 0 / 0.045);
-  --ring: #17201b;
+  --card-foreground: #121a16;
+  --popover: #ffffff;
+  --popover-foreground: #121a16;
 
-  --primary: #1f6b45;
+  --primary: #16794b;
   --primary-foreground: #ffffff;
-  --primary-hover: #17573a;
-  --accent: #fde9d6;
-  --accent-foreground: #8a3d06;
+  --primary-hover: #11643d;
+  --secondary: #eaf3ee;
+  --secondary-foreground: #0f4d31;
+  --muted: #eff1ee;
+  --muted-foreground: #5a645f;
+  --accent: #eef1ee;
+  --accent-foreground: #121a16;
+  --destructive: #b42339;
+  --destructive-foreground: #ffffff;
 
-  --success: #1b684c;
-  --success-soft: #e2f0e9;
-  --warning: #7f5110;
-  --warning-soft: #fbecd2;
-  --danger: #983244;
-  --danger-soft: #f8e6e8;
+  --border: #e3e7e4;
+  --input: #cfd5d1;
+  --ring: #16794b;
+
+  --highlight: #fff0e1;
+  --highlight-foreground: #9a4307;
+  --success: #12684a;
+  --success-soft: #e3f3ea;
+  --warning: #84520b;
+  --warning-soft: #fdf0d6;
+  --danger: #a3283c;
+  --danger-soft: #fbe8eb;
   --info: #1d5d84;
-  --info-soft: #e4eff6;
-  --neutral: #5c6660;
-  --neutral-soft: rgb(0 0 0 / 0.05);
+  --info-soft: #e5f0f7;
+  --neutral: #5a645f;
+  --neutral-soft: #eff1ee;
 
-  --rail: #ffffff;
-  --rail-active: #1f6b45;
-  --rail-active-foreground: #ffffff;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #121a16;
+  --sidebar-primary: #16794b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eaf3ee;
+  --sidebar-accent-foreground: #0f4d31;
+  --sidebar-border: #e3e7e4;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: #0f1412;
-  --foreground: #eef2ef;
-  --muted: #a3aea8;
-  --card: #18201c;
-  --border: rgb(255 255 255 / 0.1);
-  --field-border: #6f7a74;
-  --hover-tint: rgb(255 255 255 / 0.06);
-  --ring: #eef2ef;
 
-  --primary: #4fbf86;
-  --primary-foreground: #0b1410;
-  --primary-hover: #6fd19e;
-  --accent: #3a2412;
-  --accent-foreground: #ffc89a;
+  --background: #0c110f;
+  --foreground: #edf2ef;
+  --card: #141b18;
+  --card-foreground: #edf2ef;
+  --popover: #18201c;
+  --popover-foreground: #edf2ef;
 
+  --primary: #3fc283;
+  --primary-foreground: #06140d;
+  --primary-hover: #63d29c;
+  --secondary: #17291f;
+  --secondary-foreground: #a8e6c6;
+  --muted: #1a221e;
+  --muted-foreground: #a1ada6;
+  --accent: #1e2823;
+  --accent-foreground: #edf2ef;
+  --destructive: #f08a9b;
+  --destructive-foreground: #1d070b;
+
+  --border: #242e29;
+  --input: #34403a;
+  --ring: #3fc283;
+
+  --highlight: #3a2410;
+  --highlight-foreground: #ffc796;
   --success: #7fd6ad;
-  --success-soft: #173326;
+  --success-soft: #133024;
   --warning: #f2c57c;
-  --warning-soft: #3a2c12;
+  --warning-soft: #352810;
   --danger: #f2a3b0;
-  --danger-soft: #3b1a20;
+  --danger-soft: #37171d;
   --info: #9cc9ea;
-  --info-soft: #14293a;
-  --neutral: #a3aea8;
-  --neutral-soft: rgb(255 255 255 / 0.06);
+  --info-soft: #132737;
+  --neutral: #a1ada6;
+  --neutral-soft: #1d2622;
 
-  --rail: #141b17;
-  --rail-active: #4fbf86;
-  --rail-active-foreground: #0b1410;
+  --sidebar: #101714;
+  --sidebar-foreground: #edf2ef;
+  --sidebar-primary: #3fc283;
+  --sidebar-primary-foreground: #06140d;
+  --sidebar-accent: #17291f;
+  --sidebar-accent-foreground: #a8e6c6;
+  --sidebar-border: #202925;
 }
 
 @theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
   --color-card: var(--card);
-  --color-border: var(--border);
-  --color-field-border: var(--field-border);
-  --color-hover-tint: var(--hover-tint);
-  --color-ring: var(--ring);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
@@ -96,13 +149,27 @@
   --color-info-soft: var(--info-soft);
   --color-neutral: var(--neutral);
   --color-neutral-soft: var(--neutral-soft);
-  --color-rail: var(--rail);
-  --color-rail-active: var(--rail-active);
-  --color-rail-active-foreground: var(--rail-active-foreground);
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    @apply bg-primary/20;
+  }
 }

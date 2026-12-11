@@ -23,3 +23,7 @@ CREATE POLICY "workers upload own photos" ON storage.objects FOR INSERT TO authe
   WITH CHECK (bucket_id = 'portfolio' AND (storage.foldername(name))[1] = auth.uid()::text);
 CREATE POLICY "workers delete own photos" ON storage.objects FOR DELETE TO authenticated
   USING (bucket_id = 'portfolio' AND (storage.foldername(name))[1] = auth.uid()::text);
+-- Listing, replacing and removing objects also need SELECT (Supabase Storage checks it), so signed-in users may
+-- read the portfolio bucket's object rows; the photos themselves are public anyway.
+CREATE POLICY "signed-in users read photos" ON storage.objects FOR SELECT TO authenticated
+  USING (bucket_id = 'portfolio');

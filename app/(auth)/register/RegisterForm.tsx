@@ -1,7 +1,8 @@
 'use client'
 
 import { useActionState } from 'react'
-import { Button, Input, Select } from '@/components/ui'
+import { Loader2, MailCheck } from 'lucide-react'
+import { Alert, Button, Input, Select } from '@/components/ui'
 import { register, type RegisterState } from './actions'
 
 const INITIAL: RegisterState = { errors: {}, sentTo: null }
@@ -11,8 +12,14 @@ export function RegisterForm() {
 
   if (state.sentTo) {
     return (
-      <div role="status" className="rounded-xl bg-success-soft px-4 py-3 text-sm text-success">
-        We sent a confirmation link to <strong>{state.sentTo}</strong>. Open it to finish creating your account.
+      <div role="status" className="flex flex-col items-center gap-3 rounded-xl border bg-card px-6 py-10 text-center">
+        <span className="flex size-12 items-center justify-center rounded-full bg-success-soft text-success">
+          <MailCheck className="size-6" aria-hidden="true" />
+        </span>
+        <p className="font-semibold">Check your email</p>
+        <p className="text-sm text-muted-foreground">
+          We sent a confirmation link to <strong className="text-foreground">{state.sentTo}</strong>. Open it to finish creating your account.
+        </p>
       </div>
     )
   }
@@ -30,8 +37,10 @@ export function RegisterForm() {
           { value: 'SKILLED_WORKER', label: 'Skilled worker offering services' },
         ]}
       />
+      <div className="grid gap-4 sm:grid-cols-2">
       <Input label="Full name" name="fullName" autoComplete="name" required error={e.fullName} />
       <Input label="Mobile number" name="contactNumber" type="tel" autoComplete="tel" placeholder="09171234567" required error={e.contactNumber} />
+      </div>
       <Input label="Purok / zone" name="purokZone" required error={e.purokZone} />
       <Input label="Email" name="email" type="email" autoComplete="email" required error={e.email} />
       <Input
@@ -44,11 +53,12 @@ export function RegisterForm() {
         error={e.password}
       />
       {e.form && (
-        <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">
+        <Alert role="alert" tone="danger">
           {e.form}
-        </p>
+        </Alert>
       )}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" size="lg" disabled={pending} className="mt-1">
+        {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
         {pending ? 'Creating account…' : 'Create account'}
       </Button>
     </form>

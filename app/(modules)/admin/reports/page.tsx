@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Flag, Quote } from 'lucide-react'
 import DashboardShell from '@/components/layout/DashboardShell'
 import { ActionForm, Card, CouldNotLoad, EmptyState, Input, StatusBadge } from '@/components/ui'
 import { requireRole } from '@/lib/auth/session'
@@ -16,13 +17,16 @@ export default async function ReportsPage({ searchParams }: PageProps<'/admin/re
 
   return (
     <DashboardShell profile={profile} title="Reports" subtitle="Reports about worker profiles and reviews.">
-      <nav aria-label="Filter" className="flex flex-wrap gap-2">
+      <nav aria-label="Filter" className="inline-flex w-fit flex-wrap gap-1 rounded-lg bg-muted p-1">
         {(['OPEN', 'RESOLVED', 'DISMISSED', 'ALL'] as const).map((s) => (
           <Link
             key={s}
             href={`/admin/reports?status=${s}`}
             aria-current={s === status ? 'page' : undefined}
-            className={cn('rounded-full px-3 py-1.5 text-sm', s === status ? 'bg-primary text-primary-foreground' : 'bg-neutral-soft text-muted')}
+            className={cn(
+              'rounded-md px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+              s === status ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+            )}
           >
             {humanize(s)}
           </Link>
@@ -31,7 +35,7 @@ export default async function ReportsPage({ searchParams }: PageProps<'/admin/re
       {!reports ? (
         <CouldNotLoad what="the reports" />
       ) : reports.length === 0 ? (
-        <EmptyState title="No reports here" />
+        <EmptyState title="No reports here" icon={Flag} />
       ) : (
         reports.map((r) => (
           <Card key={r.reportId} className="flex flex-col gap-3">
@@ -43,17 +47,22 @@ export default async function ReportsPage({ searchParams }: PageProps<'/admin/re
                     <StatusBadge status={r.subject.accountStatus} className="ml-2" />
                   )}
                 </p>
-                <p className="text-[13px] text-muted">
+                <p className="text-[13px] text-muted-foreground">
                   By {r.reporterName} · {formatDateTime(r.createdAt)}
                 </p>
               </div>
               <StatusBadge status={r.status} />
             </div>
             <p className="text-sm">{r.reason}</p>
-            {r.reviewText && <p className="rounded-xl bg-neutral-soft px-3 py-2 text-sm">Reported review: {r.reviewText}</p>}
-            {r.resolution && <p className="text-[13px] text-muted">Resolution: {r.resolution}</p>}
+            {r.reviewText && (
+              <blockquote className="flex gap-2 rounded-lg border-l-4 border-input bg-muted/60 px-3.5 py-2.5 text-sm">
+                <Quote className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span>{r.reviewText}</span>
+              </blockquote>
+            )}
+            {r.resolution && <p className="text-[13px] text-muted-foreground">Resolution: {r.resolution}</p>}
             {r.status === 'OPEN' && (
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 border-t pt-4 md:grid-cols-2">
                 <ActionForm action={resolveReport} hidden={{ reportId: r.reportId, decision: 'dismiss' }} submitLabel="Dismiss" submitVariant="outline">
                   <Input label="Note (optional)" name="note" maxLength={500} />
                 </ActionForm>

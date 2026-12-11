@@ -1,5 +1,6 @@
+import { CalendarClock, FileText, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react'
 import DashboardShell from '@/components/layout/DashboardShell'
-import { ActionForm, Card, CouldNotLoad, EmptyState, Textarea } from '@/components/ui'
+import { ActionForm, Avatar, buttonClass, Card, CouldNotLoad, EmptyState, Textarea } from '@/components/ui'
 import { requireRole } from '@/lib/auth/session'
 import { reviewRegistration } from '@/lib/data/admin-actions'
 import { getVerificationQueue } from '@/lib/data/admin'
@@ -16,25 +17,36 @@ export default async function VerificationQueuePage() {
       {!queue ? (
         <CouldNotLoad what="the verification queue" />
       ) : queue.length === 0 ? (
-        <EmptyState title="Queue is empty">New worker registrations appear here once both documents are uploaded.</EmptyState>
+        <EmptyState title="Queue is empty" icon={ShieldCheck}>New worker registrations appear here once both documents are uploaded.</EmptyState>
       ) : (
         queue.map((w) => (
           <Card key={w.workerId} className="flex flex-col gap-4">
-            <div className="flex flex-wrap justify-between gap-2">
-              <div>
-                <p className="font-semibold">{w.fullName}</p>
-                <p className="text-[13px] text-muted">
-                  {w.tradeCategory ? TRADE_LABEL[w.tradeCategory] : 'No trade'} · {w.purokZone} · {w.contactNumber} · {w.email}
-                </p>
-                {w.subServices.length > 0 && <p className="mt-1 text-sm">{w.subServices.join(', ')}</p>}
+            <div className="flex flex-wrap justify-between gap-3">
+              <div className="flex min-w-0 gap-3">
+                <Avatar name={w.fullName} className="size-11" />
+                <div className="min-w-0">
+                  <p className="font-semibold">
+                    {w.fullName} <span className="font-normal text-muted-foreground">· {w.tradeCategory ? TRADE_LABEL[w.tradeCategory] : 'No trade'}</span>
+                  </p>
+                  <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden="true" />{w.purokZone}</span>
+                    <span className="inline-flex items-center gap-1"><Phone className="size-3.5" aria-hidden="true" />{w.contactNumber}</span>
+                    <span className="inline-flex items-center gap-1"><Mail className="size-3.5" aria-hidden="true" />{w.email}</span>
+                  </p>
+                  {w.subServices.length > 0 && <p className="mt-2 text-sm">{w.subServices.join(' · ')}</p>}
+                </div>
               </div>
-              <p className="text-[13px] text-muted">Submitted {formatDateTime(w.submittedAt)}</p>
+              <p className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
+                <CalendarClock className="size-3.5" aria-hidden="true" />
+                Submitted {formatDateTime(w.submittedAt)}
+              </p>
             </div>
-            <ul className="flex flex-wrap gap-3 text-sm">
+            <ul className="flex flex-wrap gap-2 text-sm">
               {w.documents.map((d) => (
                 <li key={d.type}>
                   {d.url ? (
-                    <a href={d.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">
+                    <a href={d.url} target="_blank" rel="noopener noreferrer" className={buttonClass('outline', undefined, 'sm')}>
+                      <FileText aria-hidden="true" />
                       View {DOCUMENT_LABEL[d.type]}
                     </a>
                   ) : (
@@ -43,7 +55,7 @@ export default async function VerificationQueuePage() {
                 </li>
               ))}
             </ul>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 border-t pt-4 md:grid-cols-2">
               <ActionForm action={reviewRegistration} hidden={{ workerId: w.workerId, decision: 'approve' }} submitLabel="Approve registration" />
               <ActionForm
                 action={reviewRegistration}
