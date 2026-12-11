@@ -1,6 +1,8 @@
 import Link from 'next/link'
+import { ArrowRight, CheckCircle2, MapPin, Search, SearchX } from 'lucide-react'
 import DashboardShell from '@/components/layout/DashboardShell'
-import { Badge, buttonClass, Card, CouldNotLoad, EmptyState, Input, Select, Stars } from '@/components/ui'
+import { TradeIcon } from '@/components/brand/TradeIcon'
+import { Avatar, buttonClass, Card, CouldNotLoad, EmptyState, Input, Select, Stars, VerifiedBadge } from '@/components/ui'
 import { requireRole } from '@/lib/auth/session'
 import { searchWorkers } from '@/lib/data/directory'
 import { TRADE_CATEGORIES, TRADE_LABEL } from '@/lib/domain/enums'
@@ -12,11 +14,12 @@ export default async function DirectoryPage({ searchParams }: PageProps<'/reside
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
   const query = { trade: one(sp.trade), subService: one(sp.subService), purok: one(sp.purok) }
   const workers = await searchWorkers(query)
+  const filtered = !!(query.trade || query.subService || query.purok)
 
   return (
     <DashboardShell profile={profile} title="Find a Worker" subtitle="Only Barangay-Verified workers are listed, best rated first.">
-      <Card>
-        <form className="grid gap-4 sm:grid-cols-4 sm:items-end" role="search">
+      <Card className="p-4 sm:p-5">
+        <form className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end" role="search">
           <Select
             label="Trade"
             name="trade"
@@ -24,37 +27,75 @@ export default async function DirectoryPage({ searchParams }: PageProps<'/reside
             options={[{ value: '', label: 'All trades' }, ...TRADE_CATEGORIES.map((t) => ({ value: t, label: TRADE_LABEL[t] }))]}
           />
           <Input label="Service" name="subService" defaultValue={query.subService} placeholder="e.g. Aircon cleaning" />
-          <Input label="Purok / zone" name="purok" defaultValue={query.purok} />
-          <button className={buttonClass('primary')}>Search</button>
+          <Input label="Purok / zone" name="purok" defaultValue={query.purok} placeholder="e.g. Purok 3" />
+          <div className="flex gap-2">
+            <button className={buttonClass('primary', 'flex-1 lg:flex-none')}>
+              <Search aria-hidden="true" />
+              Search
+            </button>
+            {filtered && (
+              <Link href="/resident/directory" className={buttonClass('ghost')}>
+                Clear
+              </Link>
+            )}
+          </div>
         </form>
       </Card>
 
       {!workers ? (
         <CouldNotLoad what="the directory" />
       ) : workers.length === 0 ? (
-        <EmptyState title="No workers match">Try another trade or clear the filters.</EmptyState>
+        <EmptyState title="No workers match" icon={SearchX}>
+          Try another trade or clear the filters.
+        </EmptyState>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {workers.map((w) => (
-            <li key={w.workerId}>
-              <Card className="flex h-full flex-col gap-2">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="font-semibold">{w.fullName}</p>
-                  <Badge tone="success">Barangay-Verified</Badge>
-                </div>
-                <p className="text-[13px] text-muted">
-                  {w.tradeCategory ? TRADE_LABEL[w.tradeCategory] : 'Trade not set'} · {w.purokZone}
-                </p>
-                <Stars value={w.reliabilityScore} />
-                <p className="text-[13px] text-muted">{w.completedJobs} completed jobs</p>
-                {w.subServices.length > 0 && <p className="text-sm">{w.subServices.join(', ')}</p>}
-                <Link href={`/resident/directory/${w.workerId}`} className={buttonClass('outline', 'mt-auto self-start')}>
-                  View profile
-                </Link>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className="-mb-2 text-sm text-muted-foreground">
+            {workers.length} {workers.length === 1 ? 'worker' : 'workers'} found
+          </p>
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {workers.map((w) => (
+              <li key={w.workerId}>
+                <Card className="group relative flex h-full flex-col gap-4 transition-[box-shadow,border-color] hover:border-primary/40 hover:shadow-md">
+                  <div className="flex items-start gap-3">
+                    <Avatar name={w.fullName} className="size-11 text-sm" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">
+                        <Link href={`/resident/directory/${w.workerId}`} className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/40">
+                          {w.fullName}
+                        </Link>
+                      </p>
+                      <p className="mt-0.5 flex items-center gap-1 text-[13px] text-muted-foreground">
+                        <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{w.purokZone}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-highlight px-2.5 text-xs font-medium text-highlight-foreground">
+                      <TradeIcon trade={w.tradeCategory} className="size-3.5" />
+                      {w.tradeCategory ? TRADE_LABEL[w.tradeCategory] : 'Trade not set'}
+                    </span>
+                    <VerifiedBadge />
+                  </div>
+                  {w.subServices.length > 0 && <p className="line-clamp-2 text-sm text-muted-foreground">{w.subServices.join(' · ')}</p>}
+                  <div className="mt-auto flex items-center justify-between gap-2 border-t pt-4">
+                    <div className="flex flex-col gap-0.5">
+                      <Stars value={w.reliabilityScore} />
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                        {w.completedJobs} completed jobs
+                      </span>
+                    </div>
+                    <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition-transform group-hover:translate-x-0.5">
+                      <ArrowRight className="size-4" />
+                    </span>
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </DashboardShell>
   )

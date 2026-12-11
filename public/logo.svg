@@ -1,0 +1,7 @@
+<!-- PLACEHOLDER LOGO. Replace this file with the real RaketCheck logo (keep the name logo.svg),
+     or drop in a PNG and change LOGO_SRC in components/brand/Logo.tsx. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#16794b"/>
+  <path d="M32 12 47 18v11c0 10.5-6.4 18.6-15 22.5C23.4 47.6 17 39.5 17 29V18l15-6Z" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m24.5 31.5 5.5 5.5 10.5-11" stroke="#ffb36b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

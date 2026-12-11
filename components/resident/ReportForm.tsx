@@ -1,3 +1,4 @@
+import { Flag } from 'lucide-react'
 import { ActionForm, Select, Textarea } from '@/components/ui'
 import { fileReport } from '@/lib/data/reports-actions'
 import { REPORT_REASONS } from '@/lib/domain/reports'
@@ -7,7 +8,10 @@ import type { ReportTarget } from '@/lib/domain/enums'
 export function ReportForm({ targetType, targetId, label }: { targetType: ReportTarget; targetId: string; label: string }) {
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer text-muted hover:text-foreground">{label}</summary>
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[13px] text-muted-foreground hover:text-danger">
+        <Flag className="size-3.5" aria-hidden="true" />
+        {label}
+      </summary>
       <ActionForm
         action={fileReport}
         hidden={{ targetType, targetId }}

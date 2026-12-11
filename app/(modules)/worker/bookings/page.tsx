@@ -1,3 +1,4 @@
+import { Inbox } from 'lucide-react'
 import DashboardShell from '@/components/layout/DashboardShell'
 import { BookingCard } from '@/components/bookings/BookingCard'
 import { CouldNotLoad, EmptyState } from '@/components/ui'
@@ -14,7 +15,7 @@ export default async function WorkerBookingsPage() {
       {!bookings ? (
         <CouldNotLoad what="your bookings" />
       ) : bookings.length === 0 ? (
-        <EmptyState title="No bookings yet">Once you are Barangay-Verified, residents can find you and send requests.</EmptyState>
+        <EmptyState title="No bookings yet" icon={Inbox}>Once you are Barangay-Verified, residents can find you and send requests.</EmptyState>
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
           {bookings.map((b) => (

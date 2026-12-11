@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
 import { AuthCard } from '@/components/auth/AuthCard'
 import { ActionForm, Input } from '@/components/ui'
 import { requestPasswordReset } from './actions'
@@ -9,8 +10,9 @@ export default function ResetPasswordPage() {
       <ActionForm action={requestPasswordReset} submitLabel="Send reset link" pendingLabel="Sending…">
         <Input label="Email" name="email" type="email" autoComplete="email" required />
       </ActionForm>
-      <p className="mt-4 text-sm">
-        <Link href="/login" className="text-muted hover:text-foreground hover:underline">
+      <p className="mt-6 text-sm">
+        <Link href="/login" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-4" aria-hidden="true" />
           Back to sign in
         </Link>
       </p>

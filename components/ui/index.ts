@@ -1,6 +1,8 @@
 export { ActionForm } from "./ActionForm";
-export { Badge, StatusBadge, Stars, statusTone, type BadgeTone } from "./Badge";
-export { Button, buttonClass, type ButtonVariant } from "./Button";
+export { Alert } from "./Alert";
+export { Avatar, initials } from "./Avatar";
+export { Badge, StatusBadge, Stars, VerifiedBadge, statusTone, type BadgeTone } from "./Badge";
+export { Button, buttonClass, buttonVariants, type ButtonSize, type ButtonVariant } from "./Button";
 export { Card, CardHeader, CouldNotLoad, EmptyState, StatCard } from "./Card";
 export { Field, FIELD, FIELD_ERROR, FIELD_LABEL, Input, Select, Textarea } from "./Input";
 export { Table, EmptyRow, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";

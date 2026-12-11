@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { fail, IDLE, type ActionState } from '@/lib/data/action-state'
 import { createClient } from '@/lib/supabase/client'
 import { checkDocument, checkPortfolioPhoto, documentPath } from '@/lib/domain/uploads'
+import { CheckCircle2, Loader2, XCircle } from 'lucide-react'
 import { Button, type ButtonVariant } from './Button'
 
 /**
@@ -84,12 +85,23 @@ export function ActionForm({
       {children}
       <div className={cn('flex flex-wrap items-center gap-3', inline && 'gap-1')}>
         <Button type="submit" variant={submitVariant} disabled={pending} title={confirmText}>
+          {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
           {pending ? pendingLabel : submitLabel}
         </Button>
       </div>
       <p aria-live="polite" className="text-[13px]">
-        {state.error && <span className="text-danger">{state.error}</span>}
-        {state.success && <span className="text-success">{state.success}</span>}
+        {state.error && (
+          <span className="inline-flex items-start gap-1.5 text-danger">
+            <XCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            {state.error}
+          </span>
+        )}
+        {state.success && (
+          <span className="inline-flex items-start gap-1.5 text-success">
+            <CheckCircle2 className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            {state.success}
+          </span>
+        )}
       </p>
     </form>
   )
