@@ -1,14 +1,15 @@
-import { logout } from '@/app/(auth)/login/actions'
+import { FlaskConical } from 'lucide-react'
 import type { CurrentProfile } from '@/lib/auth/session'
 import { ROLE_LABEL } from '@/lib/domain/enums'
-import { NAV_ITEMS } from '@/lib/nav'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { isDemoMode } from '@/lib/demo/mode'
-import { Brand } from './Brand'
+import { Brand } from '@/components/brand/Logo'
+import { MobileNav } from './MobileNav'
 import { NavLinks } from './NavLinks'
+import { UserMenu } from './UserMenu'
 
-// Shared frame for every module page: role-based sidebar (top bar on phones), page header and sign-out.
-// Build each module's real UI inside {children}.
+// Shared frame for every module page: role-based sidebar (a slide-in menu on phones), page header and the
+// account menu with Sign out. Build each module's real UI inside {children}.
 export default function DashboardShell({
   profile,
   title,
@@ -22,51 +23,56 @@ export default function DashboardShell({
   actions?: React.ReactNode
   children: React.ReactNode
 }) {
+  const roleLabel = `${ROLE_LABEL[profile.role]}${profile.isHeadAdmin ? ' (Head)' : ''}`
+  const demo = isDemoMode()
+
   return (
-    <div className="flex min-h-dvh flex-col lg:flex-row">
-      <aside className="flex flex-col gap-4 border-b border-border bg-rail p-4 lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between">
+    <div className="flex min-h-dvh">
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+        <div className="flex h-16 items-center justify-between px-5">
           <Brand />
           <ThemeToggle />
         </div>
-        <nav aria-label="Main">
-          <NavLinks items={NAV_ITEMS[profile.role]} />
+        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-2">
+          <p className="px-3 pb-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{ROLE_LABEL[profile.role]}</p>
+          <NavLinks role={profile.role} />
         </nav>
-        <div className="mt-auto hidden flex-col gap-2 border-t border-border pt-4 lg:flex">
-          <div>
-            <p className="truncate text-sm font-semibold">{profile.fullName}</p>
-            <p className="text-[13px] text-muted">
-              {ROLE_LABEL[profile.role]}
-              {profile.isHeadAdmin && ' (Head)'}
-            </p>
-          </div>
-          <form action={logout}>
-            <button className="h-9 w-full rounded-full text-left text-sm font-medium text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
-              Sign out
-            </button>
-          </form>
+        <div className="border-t border-sidebar-border p-3">
+          <UserMenu name={profile.fullName} roleLabel={roleLabel} />
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:py-10">
-        {isDemoMode() && (
-          <p className="mb-6 rounded-xl bg-accent px-3 py-2 text-sm text-accent-foreground">
-            Preview mode with sample data. Changes are not saved. Sign out to switch role.
-          </p>
-        )}
-        <header className="mb-6 flex flex-wrap items-end justify-between gap-3 lg:mb-8">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-            {subtitle && <p className="mt-1 max-w-[70ch] text-sm text-muted">{subtitle}</p>}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {actions}
-            <form action={logout} className="lg:hidden">
-              <button className="h-9 rounded-full px-3 text-sm font-medium text-muted hover:text-foreground">Sign out</button>
-            </form>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Phone and tablet top bar */}
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur-md lg:hidden">
+          <MobileNav role={profile.role} footer={<UserMenu name={profile.fullName} roleLabel={roleLabel} />} />
+          <Brand className="text-[15px]" size={28} />
+          <div className="ml-auto flex items-center gap-1">
+            <ThemeToggle />
+            <UserMenu name={profile.fullName} roleLabel={roleLabel} compact />
           </div>
         </header>
-        <div className="flex flex-col gap-6">{children}</div>
-      </main>
+
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+          {demo && (
+            <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-highlight-foreground/15 bg-highlight px-3.5 py-2.5 text-sm text-highlight-foreground">
+              <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <p>
+                <span className="font-semibold">Preview mode.</span> You are looking at sample data and changes are not saved. Sign out to switch role.
+              </p>
+            </div>
+          )}
+          <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{title}</h1>
+              {subtitle && <p className="mt-1.5 max-w-[70ch] text-sm text-muted-foreground sm:text-[15px]">{subtitle}</p>}
+            </div>
+            {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+          </header>
+          <div className="flex flex-col gap-6">{children}</div>
+        </main>
+      </div>
     </div>
   )
 }

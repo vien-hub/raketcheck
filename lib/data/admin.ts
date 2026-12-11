@@ -27,7 +27,7 @@ export async function getVerificationQueue(): Promise<VerificationItem[] | null>
   const supabase = await createClient()
   const { data: workers, error } = await supabase
     .from('skilled_workers')
-    .select('worker_id, trade_category, sub_services, submitted_at, profiles!inner(full_name, email, contact_number, purok_zone)')
+    .select('worker_id, trade_category, sub_services, submitted_at, profiles!skilled_workers_worker_id_fkey!inner(full_name, email, contact_number, purok_zone)')
     .eq('verification_status', 'PENDING')
     .not('submitted_at', 'is', null)
     .order('submitted_at', { ascending: true })

@@ -1,39 +1,104 @@
-import { cn } from "@/lib/utils";
+import type { LucideIcon } from 'lucide-react'
+import { Inbox } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
-export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-2xl border border-border bg-card p-5 shadow-sm", className)} {...props} />;
+export function Card({ className, ...props }: React.ComponentProps<'div'>) {
+  return <div data-slot="card" className={cn('rounded-xl border bg-card p-5 text-card-foreground shadow-xs sm:p-6', className)} {...props} />
 }
 
 // Title row at the top of a card; `action` is the optional right-hand link or button.
-export function CardHeader({ title, action, className }: { title: string; action?: React.ReactNode; className?: string }) {
+export function CardHeader({
+  title,
+  description,
+  action,
+  icon: Icon,
+  className,
+}: {
+  title: string
+  description?: string
+  action?: React.ReactNode
+  icon?: LucideIcon
+  className?: string
+}) {
   return (
-    <div className={cn("mb-4 flex items-center justify-between gap-3", className)}>
-      <h2 className="text-base font-semibold">{title}</h2>
+    <div className={cn('mb-5 flex items-start justify-between gap-3', className)}>
+      <div className="flex min-w-0 items-start gap-3">
+        {Icon && (
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+            <Icon className="size-[18px]" aria-hidden="true" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <h2 className="text-base leading-6 font-semibold">{title}</h2>
+          {description && <p className="text-sm text-muted-foreground">{description}</p>}
+        </div>
+      </div>
       {action}
     </div>
-  );
+  )
 }
 
-// Figure with a label: muted label, large tabular number, optional hint.
-export function StatCard({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
+// Figure with a label: muted label, large tabular number, optional hint and icon.
+export function StatCard({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  tone = 'primary',
+}: {
+  label: string
+  value: React.ReactNode
+  hint?: string
+  icon?: LucideIcon
+  tone?: 'primary' | 'warning' | 'info' | 'danger' | 'highlight'
+}) {
+  const toneClass = {
+    primary: 'bg-secondary text-secondary-foreground',
+    warning: 'bg-warning-soft text-warning',
+    info: 'bg-info-soft text-info',
+    danger: 'bg-danger-soft text-danger',
+    highlight: 'bg-highlight text-highlight-foreground',
+  }[tone]
   return (
-    <Card className="flex flex-col gap-1">
-      <p className="text-[13px] font-medium text-muted">{label}</p>
-      <p className="text-3xl font-semibold tabular-nums">{value}</p>
-      {hint && <p className="text-[13px] text-muted">{hint}</p>}
+    <Card className="flex flex-col gap-3 p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
+        {Icon && (
+          <span className={cn('flex size-8 items-center justify-center rounded-lg', toneClass)}>
+            <Icon className="size-4" aria-hidden="true" />
+          </span>
+        )}
+      </div>
+      <div>
+        <p className="text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
+        {hint && <p className="mt-0.5 text-[13px] text-muted-foreground">{hint}</p>}
+      </div>
     </Card>
-  );
+  )
 }
 
 // Quiet empty state: what is missing, then what happens next.
-export function EmptyState({ title, children, action }: { title: string; children?: React.ReactNode; action?: React.ReactNode }) {
+export function EmptyState({
+  title,
+  children,
+  action,
+  icon: Icon = Inbox,
+}: {
+  title: string
+  children?: React.ReactNode
+  action?: React.ReactNode
+  icon?: LucideIcon
+}) {
   return (
-    <div className="flex flex-col items-start gap-1 rounded-2xl border border-dashed border-field-border/50 px-5 py-8">
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-input bg-card/50 px-6 py-10 text-center">
+      <span className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
       <p className="text-sm font-semibold">{title}</p>
-      {children && <div className="max-w-[60ch] text-sm text-muted">{children}</div>}
+      {children && <div className="max-w-[50ch] text-sm text-muted-foreground">{children}</div>}
       {action && <div className="mt-2">{action}</div>}
     </div>
-  );
+  )
 }
 
 export function CouldNotLoad({ what }: { what: string }) {
@@ -41,5 +106,5 @@ export function CouldNotLoad({ what }: { what: string }) {
     <div role="alert">
       <EmptyState title={`We could not load ${what}`}>Reload the page. If it keeps happening, come back in a few minutes.</EmptyState>
     </div>
-  );
+  )
 }

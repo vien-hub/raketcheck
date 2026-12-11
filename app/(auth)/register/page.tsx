@@ -9,7 +9,7 @@ export default function RegisterPage() {
       subtitle="Skilled workers upload their ID and barangay clearance after confirming their email."
     >
       <RegisterForm />
-      <p className="mt-6 text-sm text-muted">
+      <p className="mt-8 border-t pt-6 text-sm text-muted-foreground">
         Already registered?{' '}
         <Link href="/login" className="font-semibold text-primary hover:underline">
           Sign in

@@ -13,7 +13,7 @@ export function isRole(value: unknown): value is Role {
 }
 
 // Pages anyone can open without signing in (the proxy lets them through).
-export const PUBLIC_PATHS = ['/login', '/register', '/reset-password', '/auth/confirm'] as const
+export const PUBLIC_PATHS = ['/login', '/register', '/reset-password', '/auth/confirm', '/api/health'] as const
 
 export function isPublicPath(pathname: string): boolean {
   return pathname === '/' || PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'))

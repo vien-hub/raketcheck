@@ -1,6 +1,8 @@
+import { Search, UserPlus } from 'lucide-react'
 import DashboardShell from '@/components/layout/DashboardShell'
 import {
   ActionForm,
+  Avatar,
   buttonClass,
   Card,
   CardHeader,
@@ -33,16 +35,19 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
   return (
     <DashboardShell profile={profile} title="Users" subtitle="Activate, deactivate or suspend accounts and assign roles.">
       <form role="search" className="flex flex-wrap items-end gap-3">
-        <div className="w-72">
+        <div className="w-full sm:w-80">
           <Input label="Search name or email" name="q" defaultValue={search} />
         </div>
-        <button className={buttonClass('outline')}>Search</button>
+        <button className={buttonClass('outline')}>
+          <Search aria-hidden="true" />
+          Search
+        </button>
       </form>
 
       {!users ? (
         <CouldNotLoad what="the users" />
       ) : (
-        <Card className="p-0">
+        <Card className="overflow-hidden p-0 sm:p-0">
           <Table minWidth="min-w-[900px]">
             <TableHeader>
               <TableRow>
@@ -60,10 +65,15 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
                 return (
                   <TableRow key={u.userId}>
                     <TableCell>
-                      <p className="font-medium">{u.fullName}</p>
-                      <p className="text-[13px] text-muted">
-                        {u.email} · {u.purokZone}
-                      </p>
+                      <div className="flex items-center gap-3">
+                        <Avatar name={u.fullName} className="size-8 text-xs" />
+                        <div className="min-w-0">
+                          <p className="font-medium">{u.fullName}</p>
+                          <p className="text-[13px] text-muted-foreground">
+                            {u.email} · {u.purokZone}
+                          </p>
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell>{ROLE_LABEL[u.role]}</TableCell>
                     <TableCell>
@@ -71,7 +81,7 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
                     </TableCell>
                     <TableCell>
                       {self ? (
-                        <span className="text-[13px] text-muted">Your account</span>
+                        <span className="text-[13px] text-muted-foreground">Your account</span>
                       ) : (
                         <ActionForm inline action={manageAccount} hidden={{ userId: u.userId }} submitLabel="Apply" submitVariant="outline">
                           <Select
@@ -85,7 +95,7 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
                     </TableCell>
                     <TableCell>
                       {self || (u.role === 'ADMINISTRATOR' && !profile.isHeadAdmin) ? (
-                        <span className="text-[13px] text-muted">-</span>
+                        <span className="text-[13px] text-muted-foreground">-</span>
                       ) : (
                         <ActionForm inline action={assignRole} hidden={{ userId: u.userId }} submitLabel="Apply" submitVariant="outline">
                           <Select label="Role" name="role" defaultValue={u.role} options={roleOptions} />
@@ -102,7 +112,7 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
 
       {profile.isHeadAdmin && (
         <Card>
-          <CardHeader title="Provision an administrator account" />
+          <CardHeader title="Provision an administrator account" icon={UserPlus} />
           <ActionForm action={provisionAdministrator} submitLabel="Create administrator" pendingLabel="Creating…" className="max-w-lg">
             <Input label="Full name" name="fullName" required />
             <Input label="Email" name="email" type="email" required />

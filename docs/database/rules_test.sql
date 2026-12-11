@@ -57,3 +57,19 @@ SELECT count(*) AS directory_after_suspend FROM worker_directory;
 SELECT dashboard_stats();
 SELECT action FROM audit_logs ORDER BY log_id;
 DO $$ BEGIN DELETE FROM audit_logs; RAISE NOTICE 'checked delete'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok audit delete blocked: %', SQLERRM; END $$;
+
+-- re-upload is a plain UPDATE of the allowed columns (uploadDocuments); partial service search (services_text)
+RESET ROLE;
+INSERT INTO auth.users (id, email, raw_user_meta_data, raw_app_meta_data) VALUES ('00000000-0000-0000-0000-0000000000ee','w2@raketcheck.test','{"full_name":"W Two","contact_number":"09170000009","purok_zone":"P","role":"SKILLED_WORKER"}','{}');
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000ee', false);
+UPDATE skilled_workers SET trade_category='ELECTRICAL_APPLIANCE_REPAIR', sub_services='{Aircon cleaning,Fan repair}', service_rates='x' WHERE worker_id=auth.uid();
+INSERT INTO verification_documents (worker_id, document_type, file_path, consent_at) VALUES (auth.uid(),'GOVERNMENT_ID','a/government_id.pdf',now());
+INSERT INTO verification_documents (worker_id, document_type, file_path, consent_at) VALUES (auth.uid(),'BARANGAY_CLEARANCE','a/barangay_clearance.pdf',now());
+-- re-upload = plain UPDATE of the allowed columns (what uploadDocuments now does)
+UPDATE verification_documents SET file_path='a/government_id.png', consent_at=now(), uploaded_at=now() WHERE worker_id=auth.uid() AND document_type='GOVERNMENT_ID';
+SELECT verification_status, submitted_at IS NOT NULL AS submitted FROM skilled_workers WHERE worker_id=auth.uid();
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+UPDATE skilled_workers SET verification_status='APPROVED' WHERE worker_id='00000000-0000-0000-0000-0000000000ee';
+SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM worker_directory WHERE services_text ILIKE '%aircon%') THEN RAISE NOTICE 'ok partial service search'; ELSE RAISE NOTICE 'FAIL: partial service search'; END IF; END $$;

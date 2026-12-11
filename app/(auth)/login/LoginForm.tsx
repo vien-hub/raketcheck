@@ -1,7 +1,8 @@
 'use client'
 
 import { useActionState } from 'react'
-import { Button, Input } from '@/components/ui'
+import { Loader2 } from 'lucide-react'
+import { Alert, Button, Input } from '@/components/ui'
 import { login, type LoginState } from './actions'
 
 const INITIAL: LoginState = { error: null }
@@ -13,11 +14,12 @@ export function LoginForm() {
       <Input label="Email" name="email" type="email" autoComplete="username" required />
       <Input label="Password" name="password" type="password" autoComplete="current-password" required />
       {state.error && (
-        <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">
+        <Alert role="alert" tone="danger">
           {state.error}
-        </p>
+        </Alert>
       )}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" size="lg" disabled={pending} className="mt-1">
+        {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
         {pending ? 'Signing in…' : 'Sign in'}
       </Button>
     </form>
