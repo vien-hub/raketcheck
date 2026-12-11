@@ -2,9 +2,11 @@ import { cn } from "@/lib/utils";
 
 // Shared field look for input, select and textarea.
 export const FIELD =
-  "flex h-10 w-full rounded-xl border border-field-border bg-card px-3 text-sm text-foreground placeholder:text-muted max-lg:h-11 " +
-  "focus:border-ring focus:outline-2 focus:-outline-offset-1 focus:outline-ring " +
-  "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger";
+  "flex h-10 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-xs transition-[color,box-shadow,border-color] " +
+  "placeholder:text-muted-foreground/80 max-lg:h-11 outline-none " +
+  "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 " +
+  "file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1 file:text-[13px] file:font-semibold file:text-secondary-foreground " +
+  "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-danger/20";
 
 export const FIELD_LABEL = "text-[13px] leading-5 font-medium text-foreground";
 export const FIELD_ERROR = "text-[13px] leading-5 text-danger";
@@ -13,12 +15,12 @@ type Labelled = { label: string; error?: string; hint?: string };
 
 export function Field({ label, error, hint, id, children }: Labelled & { id: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className={FIELD_LABEL}>
         {label}
       </label>
       {children}
-      {hint && !error && <p className="text-[13px] text-muted">{hint}</p>}
+      {hint && !error && <p className="text-[13px] text-muted-foreground">{hint}</p>}
       {error && (
         <p id={`${id}-error`} className={FIELD_ERROR}>
           {error}

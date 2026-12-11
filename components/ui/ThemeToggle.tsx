@@ -1,7 +1,10 @@
 'use client'
 
+import { Moon, Sun } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
 // Switches data-theme on <html> and remembers the choice (read before first paint in app/layout.tsx).
-export function ThemeToggle() {
+export function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       type="button"
@@ -13,11 +16,13 @@ export function ThemeToggle() {
           localStorage.setItem('theme', next)
         } catch {}
       }}
-      className="inline-flex size-9 items-center justify-center rounded-full text-muted hover:bg-hover-tint hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+      className={cn(
+        'inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40',
+        className
+      )}
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-      </svg>
+      <Moon className="size-[18px] dark:hidden" aria-hidden="true" />
+      <Sun className="hidden size-[18px] dark:block" aria-hidden="true" />
     </button>
   )
 }

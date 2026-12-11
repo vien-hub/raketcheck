@@ -1,3 +1,4 @@
+import { CheckCircle2, Inbox, MessageSquareText, Star } from 'lucide-react'
 import DashboardShell from '@/components/layout/DashboardShell'
 import { BookingCard } from '@/components/bookings/BookingCard'
 import { VerificationBanner } from '@/components/worker/VerificationBanner'
@@ -16,17 +17,17 @@ export default async function WorkerDashboard() {
     <DashboardShell profile={profile} title={`Hello, ${profile.fullName.split(' ')[0]}`} subtitle="Your requests, verification and score at a glance.">
       <VerificationBanner worker={worker} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Reliability score" value={worker.reliabilityScore.toFixed(2)} hint="out of 5" />
-        <StatCard label="Completed jobs" value={worker.completedJobs} />
-        <StatCard label="New requests" value={pending.length} />
-        <StatCard label="Reviews" value={worker.ratings.length} />
+        <StatCard label="Reliability score" value={worker.reliabilityScore.toFixed(2)} hint="out of 5" icon={Star} tone="highlight" />
+        <StatCard label="Completed jobs" value={worker.completedJobs} icon={CheckCircle2} />
+        <StatCard label="New requests" value={pending.length} icon={Inbox} tone="warning" />
+        <StatCard label="Reviews" value={worker.ratings.length} icon={MessageSquareText} tone="info" />
       </div>
       <section className="flex flex-col gap-3">
         <h2 className="text-base font-semibold">New booking requests</h2>
         {!bookings ? (
           <CouldNotLoad what="your booking requests" />
         ) : pending.length === 0 ? (
-          <EmptyState title="No new requests">Requests from residents show here for you to accept or decline.</EmptyState>
+          <EmptyState title="No new requests" icon={Inbox}>Requests from residents show here for you to accept or decline.</EmptyState>
         ) : (
           pending.map((b) => <BookingCard key={b.bookingId} booking={b} actor="worker" />)
         )}

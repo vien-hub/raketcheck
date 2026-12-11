@@ -1,33 +1,26 @@
 import Link from 'next/link'
+import { Alert } from '@/components/ui/Alert'
 import type { MyWorker } from '@/lib/data/worker'
 
 // UC1 View Verification Status, shown at the top of the worker pages.
 export function VerificationBanner({ worker }: { worker: MyWorker }) {
-  const box = 'rounded-2xl px-4 py-3 text-sm'
   if (worker.verificationStatus === 'APPROVED') {
-    return <p className={`${box} bg-success-soft text-success`}>You are Barangay-Verified and listed in the directory.</p>
+    return <Alert tone="success" title="You are Barangay-Verified">You are listed in the directory, so residents can find and book you.</Alert>
   }
   if (worker.verificationStatus === 'REJECTED') {
     return (
-      <div className={`${box} bg-danger-soft text-danger`}>
-        <p className="font-semibold">Your registration was not approved.</p>
-        {worker.verificationRemarks && <p className="mt-1">Remarks: {worker.verificationRemarks}</p>}
-        <Link href="/worker/verification" className="mt-1 inline-block font-semibold underline">
-          Upload new documents
-        </Link>
-      </div>
+      <Alert tone="danger" title="Your registration was not approved">
+        {worker.verificationRemarks && <p>Remarks: {worker.verificationRemarks}</p>}
+        <Link href="/worker/verification">Upload new documents</Link>
+      </Alert>
     )
   }
   if (!worker.submittedAt) {
     return (
-      <div className={`${box} bg-warning-soft text-warning`}>
-        You are not listed yet. Complete your profile, then{' '}
-        <Link href="/worker/verification" className="font-semibold underline">
-          upload your ID and barangay clearance
-        </Link>
-        .
-      </div>
+      <Alert tone="warning" title="You are not listed yet">
+        Complete your profile, then <Link href="/worker/verification">upload your ID and barangay clearance</Link>.
+      </Alert>
     )
   }
-  return <p className={`${box} bg-info-soft text-info`}>Your documents are with the Livelihood Desk for review.</p>
+  return <Alert tone="info" title="Under review">Your documents are with the Livelihood Desk for review.</Alert>
 }
