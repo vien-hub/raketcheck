@@ -8,7 +8,6 @@ import {
   BadgeCheck,
   CalendarCheck,
   Check,
-  FileCheck2,
   Home,
   IdCard,
   MapPin,
@@ -20,6 +19,9 @@ import {
 } from 'lucide-react'
 import { Brand } from '@/components/brand/Logo'
 import { TradeIcon } from '@/components/brand/TradeIcon'
+import { HowItWorksDemo } from '@/components/landing/HowItWorksDemo'
+import { Reveal } from '@/components/landing/Reveal'
+import { Spotlight } from '@/components/landing/Spotlight'
 import { buttonClass, ThemeToggle } from '@/components/ui'
 import { TRADE_CATEGORIES, TRADE_LABEL } from '@/lib/domain/enums'
 
@@ -46,11 +48,14 @@ const TRADE_SHORT: Record<(typeof TRADE_CATEGORIES)[number], string> = {
   MOTORCYCLE_BIKE_REPAIR: 'Motorcycle repair',
 }
 
-const STEPS = [
-  { icon: Search, title: 'Search', text: 'Pick a trade and your purok to see verified workers nearby, best rated first.' },
-  { icon: FileCheck2, title: 'Request', text: 'Describe the job and choose a time. The worker accepts or declines.' },
-  { icon: BadgeCheck, title: 'Confirm and rate', text: 'Confirm the job is done, then rate it to help the next neighbor.' },
-]
+// Example services shown when a trade tile is hovered or focused.
+const TRADE_EXAMPLES: Record<(typeof TRADE_CATEGORIES)[number], string> = {
+  PLUMBING_WATERWORKS: 'Leak repair, faucets, pipes, declogging',
+  ELECTRICAL_APPLIANCE_REPAIR: 'Wiring, aircon cleaning, fans, outlets',
+  CARPENTRY_MASONRY: 'Cabinets, roofing, tiling, small builds',
+  HOUSEHOLD_UTILITY_HELP: 'Cleaning, laundry, errands, event help',
+  MOTORCYCLE_BIKE_REPAIR: 'Change oil, brakes, flat tires',
+}
 
 const TRUST = [
   { icon: IdCard, text: 'Government ID checked' },
@@ -121,6 +126,7 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/20" />
             <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 to-transparent" />
           </div>
+          <Spotlight className="-z-10" />
 
           <header className="relative z-10">
             <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">
@@ -148,11 +154,11 @@ export default function HomePage() {
           <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pt-6 pb-16 sm:px-8 sm:pb-24">
             <div className="max-w-3xl animate-fade-up">
               <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] text-white/80 backdrop-blur-md">
-                <span className="size-1.5 rounded-full bg-white" aria-hidden="true" />
+                <span className="size-1.5 rounded-full bg-brand shadow-[0_0_10px_var(--brand)]" aria-hidden="true" />
                 May sira sa bahay? May RaketCheck.
               </p>
               <h1 className="mt-6 text-[2.75rem] leading-[1.02] font-medium tracking-[-0.035em] text-balance sm:text-7xl">
-                Skilled hands.
+                Skilled hands<span className="text-brand">.</span>
                 <br />
                 <span className="text-white/60">Verified by your barangay.</span>
               </h1>
@@ -166,7 +172,7 @@ export default function HomePage() {
                 action={DIRECTORY}
                 role="search"
                 aria-label="Find a worker"
-                className="mt-9 grid gap-2 rounded-3xl border border-white/15 bg-white/[0.07] p-2 backdrop-blur-xl sm:grid-cols-[1.3fr_1fr_auto] sm:rounded-full"
+                className="mt-9 grid gap-2 rounded-3xl border border-white/15 bg-white/[0.07] p-2 backdrop-blur-xl transition-[border-color,box-shadow] duration-300 focus-within:border-brand/60 focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_18%,transparent)] sm:grid-cols-[1.3fr_1fr_auto] sm:rounded-full"
               >
                 <label className="relative flex items-center">
                   <span className="sr-only">What do you need?</span>
@@ -193,7 +199,7 @@ export default function HomePage() {
                     className="h-12 w-full rounded-full bg-transparent pr-4 pl-11 text-[15px] text-white outline-none placeholder:text-white/50 hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-white/40"
                   />
                 </label>
-                <button className={buttonClass('primary', 'h-12 px-7 text-[15px]')}>
+                <button className={buttonClass('primary', 'h-12 bg-brand px-7 text-[15px] font-semibold text-brand-foreground hover:bg-brand hover:brightness-110')}>
                   <Search aria-hidden="true" />
                   Search
                 </button>
@@ -205,7 +211,7 @@ export default function HomePage() {
                   <Link
                     key={t}
                     href={tradeHref(t)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 px-3 text-white/80 transition-colors outline-none hover:border-white/40 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 px-3 text-white/80 transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-brand hover:text-brand focus-visible:ring-2 focus-visible:ring-white/40"
                   >
                     <TradeIcon trade={t} className="size-3.5" />
                     {TRADE_SHORT[t]}
@@ -234,8 +240,10 @@ export default function HomePage() {
 
         {/* Two clear paths: resident or worker */}
         <section className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 sm:pt-32">
-          <p className="text-sm font-medium text-muted-foreground">Who it’s for</p>
-          <h2 className="mt-3 max-w-[20ch] text-4xl leading-[1.05] font-medium tracking-[-0.03em] sm:text-5xl">One app for the whole barangay.</h2>
+          <Reveal>
+            <p className="text-sm font-medium text-muted-foreground">Who it’s for</p>
+            <h2 className="mt-3 max-w-[20ch] text-4xl leading-[1.05] font-medium tracking-[-0.03em] sm:text-5xl">One app for the whole barangay.</h2>
+          </Reveal>
           <div className="mt-12 grid gap-4 md:grid-cols-2">
             {PATHS.map(({ icon: Icon, who, title, points, cta, href }, i) => (
               <Link
@@ -254,7 +262,7 @@ export default function HomePage() {
                   <span
                     aria-hidden="true"
                     className={
-                      'flex size-10 items-center justify-center rounded-full border transition-transform duration-300 group-hover:rotate-45 ' +
+                      'flex size-10 items-center justify-center rounded-full border transition-all duration-300 group-hover:rotate-45 group-hover:border-transparent group-hover:bg-brand group-hover:text-brand-foreground ' +
                       (i === 0 ? '' : 'border-background/25')
                     }
                   >
@@ -281,7 +289,7 @@ export default function HomePage() {
 
         {/* Verification, the core promise */}
         <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
-          <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-end">
+          <Reveal className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-end">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Barangay-Verified</p>
               <h2 className="mt-3 text-4xl leading-[1.05] font-medium tracking-[-0.03em] sm:text-5xl">Checked before they are listed.</h2>
@@ -290,11 +298,11 @@ export default function HomePage() {
               The Livelihood Desk reviews every worker’s government ID and barangay clearance. Only approved workers appear in the
               directory, so you know who is coming to your door.
             </p>
-          </div>
+          </Reveal>
           <ul className="mt-14 grid gap-px overflow-hidden rounded-3xl border bg-border sm:grid-cols-2 lg:grid-cols-4">
             {CHECKS.map((t, i) => (
-              <li key={t} className="flex flex-col justify-between gap-10 bg-card p-6">
-                <span className="text-sm text-muted-foreground tabular-nums">0{i + 1}</span>
+              <li key={t} className="group flex flex-col justify-between gap-10 bg-card p-6 transition-colors duration-300 hover:bg-muted/60">
+                <span className="w-fit rounded-full px-2 py-0.5 text-sm text-muted-foreground tabular-nums transition-colors duration-300 group-hover:bg-brand group-hover:text-brand-foreground">0{i + 1}</span>
                 <span className="flex items-start gap-2.5 text-[15px] font-medium">
                   <BadgeCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   {t}
@@ -321,7 +329,7 @@ export default function HomePage() {
         {/* Trades: each one opens the directory filtered to it */}
         <section className="border-y bg-card">
           <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-6">
+            <Reveal className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Trades</p>
                 <h2 className="mt-3 text-4xl font-medium tracking-[-0.03em] sm:text-5xl">Help for every kind of raket.</h2>
@@ -330,7 +338,7 @@ export default function HomePage() {
                 Browse all workers
                 <ArrowUpRight aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
-            </div>
+            </Reveal>
             <ul className="mt-12 grid border-t sm:grid-cols-2 lg:grid-cols-5">
               {TRADE_CATEGORIES.map((t) => (
                 <li key={t} className="border-b lg:border-b-0">
@@ -338,10 +346,17 @@ export default function HomePage() {
                     href={tradeHref(t)}
                     className="group flex h-full items-center gap-4 py-6 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 sm:pr-6 lg:flex-col lg:items-start lg:py-8"
                   >
-                    <span className="flex size-11 items-center justify-center rounded-full border transition-colors duration-300 group-hover:bg-foreground group-hover:text-background">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full border transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:border-transparent group-hover:bg-brand group-hover:text-brand-foreground group-focus-visible:bg-brand group-focus-visible:text-brand-foreground">
                       <TradeIcon trade={t} className="size-5" />
                     </span>
-                    <span className="text-[15px] font-medium">{TRADE_LABEL[t]}</span>
+                    <span className="flex flex-col">
+                      <span className="text-[15px] font-medium">{TRADE_LABEL[t]}</span>
+                      <span className="grid transition-[grid-template-rows,opacity] duration-300 lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-visible:grid-rows-[1fr] lg:group-focus-visible:opacity-100">
+                        <span className="overflow-hidden text-[13px] text-muted-foreground">
+                          <span className="block pt-1">{TRADE_EXAMPLES[t]}</span>
+                        </span>
+                      </span>
+                    </span>
                     <span className="ml-auto inline-flex items-center gap-1 text-[13px] text-muted-foreground transition-colors group-hover:text-foreground lg:ml-0">
                       See workers
                       <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -355,20 +370,13 @@ export default function HomePage() {
 
         {/* How it works */}
         <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-8 px-5 py-24 sm:px-8 sm:py-32">
-          <p className="text-sm font-medium text-muted-foreground">How it works</p>
-          <h2 className="mt-3 max-w-[18ch] text-4xl font-medium tracking-[-0.03em] sm:text-5xl">Three steps to a job well done.</h2>
-          <ol className="mt-14 grid gap-10 md:grid-cols-3">
-            {STEPS.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="border-t border-foreground pt-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground tabular-nums">Step {i + 1}</span>
-                  <Icon className="size-5" aria-hidden="true" />
-                </div>
-                <h3 className="mt-8 text-2xl font-medium">{title}</h3>
-                <p className="mt-2 max-w-[34ch] text-muted-foreground">{text}</p>
-              </li>
-            ))}
-          </ol>
+          <Reveal>
+            <p className="text-sm font-medium text-muted-foreground">How it works</p>
+            <h2 className="mt-3 max-w-[18ch] text-4xl font-medium tracking-[-0.03em] sm:text-5xl">Three steps to a job well done.</h2>
+          </Reveal>
+          <div className="mt-14">
+            <HowItWorksDemo />
+          </div>
         </section>
 
         {/* FAQ: native details/summary, so it works without JavaScript and with the keyboard */}
@@ -382,9 +390,9 @@ export default function HomePage() {
             <div className="border-t">
               {FAQ.map(({ q, a }) => (
                 <details key={q} className="group border-b">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-medium transition-[padding] duration-300 outline-none hover:pl-2 focus-visible:ring-[3px] focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden">
                     {q}
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full border transition-transform duration-300 group-open:rotate-45">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300 group-open:rotate-45 group-open:border-transparent group-open:bg-brand group-open:text-brand-foreground">
                       <Plus className="size-4" aria-hidden="true" />
                     </span>
                   </summary>
@@ -397,13 +405,14 @@ export default function HomePage() {
 
         {/* Call to action: inverted panel (black in light mode, white in dark mode) */}
         <section className="mx-auto max-w-7xl px-5 pb-24 sm:px-8">
-          <div className="flex flex-col items-start justify-between gap-8 rounded-[2rem] bg-foreground px-8 py-14 text-background sm:px-14 md:flex-row md:items-center">
-            <div>
+          <div className="relative flex flex-col items-start justify-between gap-8 overflow-hidden rounded-[2rem] bg-foreground px-8 py-14 text-background sm:px-14 md:flex-row md:items-center">
+            <div aria-hidden="true" className="absolute -top-24 -right-16 size-72 rounded-full bg-brand/40 blur-3xl" />
+            <div className="relative">
               <h2 className="text-3xl font-medium tracking-[-0.03em] sm:text-4xl">Your next raket starts here.</h2>
               <p className="mt-3 max-w-[52ch] opacity-70">Free for residents and workers. Sign up in about a minute.</p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/register" className={buttonClass('primary', 'bg-background px-7 text-foreground hover:bg-background/90', 'lg')}>
+            <div className="relative flex flex-wrap gap-3">
+              <Link href="/register" className={buttonClass('primary', 'bg-brand px-7 font-semibold text-brand-foreground hover:bg-brand hover:brightness-110', 'lg')}>
                 Find a worker
               </Link>
               <Link

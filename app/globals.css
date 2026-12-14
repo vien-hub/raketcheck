@@ -10,6 +10,8 @@
   The brand is black and white: primary is near-black in light mode and near-white in dark mode, and every
   surface is a neutral grey. Colour is kept only for meaning: success / warning / danger / info (each with a
   -soft background) on status badges. `highlight` is a neutral tag tint.
+  `brand` is the one accent, an electric lime, used sparingly: markers, active states, hover reveals. Use it as a
+  background with brand-foreground text (lime text on white is not readable).
   A subtree can force the dark palette with data-theme="dark" (the landing hero does this).
   Use the token classes (bg-card, text-muted-foreground, bg-success-soft ...) instead of hard-coded colors so
   light and dark stay in sync. Text pairs are at least 4.5:1.
@@ -64,6 +66,9 @@
 
   --shadow-color: 0 0% 0%;
   --glow: rgba(0, 0, 0, 0.04);
+
+  --brand: #c6f135;
+  --brand-foreground: #0a0a0a;
 }
 
 [data-theme="dark"] {
@@ -115,6 +120,9 @@
 
   --shadow-color: 0 0% 0%;
   --glow: rgba(255, 255, 255, 0.05);
+
+  --brand: #c6f135;
+  --brand-foreground: #0a0a0a;
 }
 
 @theme inline {
@@ -145,6 +153,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-success: var(--success);
@@ -209,7 +219,8 @@
     word-spacing: 0.08em;
   }
   ::selection {
-    @apply bg-primary/20;
+    background-color: var(--brand);
+    color: var(--brand-foreground);
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -222,6 +233,19 @@
       animation-delay: 0ms !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* Scroll reveal (components/landing/Reveal.tsx). Hidden only when scripts run, so no-JS visitors see everything. */
+@media (scripting: enabled) {
+  [data-reveal] {
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(24px);
   }
 }
 

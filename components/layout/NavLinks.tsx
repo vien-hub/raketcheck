@@ -35,7 +35,7 @@ export function NavLinks({ role, onNavigate }: { role: Role; onNavigate?: () => 
                   : 'text-muted-foreground hover:translate-x-0.5 hover:bg-accent hover:text-foreground'
               )}
             >
-              {current && <span aria-hidden="true" className="absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-sidebar-primary" />}
+              {current && <span aria-hidden="true" className="absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-brand" />}
               <span
                 className={cn(
                   'flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors',
