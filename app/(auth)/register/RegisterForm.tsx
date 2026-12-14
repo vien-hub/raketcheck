@@ -7,7 +7,8 @@ import { register, type RegisterState } from './actions'
 
 const INITIAL: RegisterState = { errors: {}, sentTo: null, values: {} }
 
-export function RegisterForm() {
+// defaultRole comes from /register?role=SKILLED_WORKER (the landing page links); next from a stopped search.
+export function RegisterForm({ defaultRole = 'RESIDENT', next }: { defaultRole?: 'RESIDENT' | 'SKILLED_WORKER'; next?: string }) {
   const [state, formAction, pending] = useActionState(register, INITIAL)
 
   if (state.sentTo) {
@@ -28,10 +29,11 @@ export function RegisterForm() {
   const v = state.values
   return (
     <form action={formAction} className="flex flex-col gap-4" noValidate>
+      {next && <input type="hidden" name="next" value={next} />}
       <Select
         label="I am a"
         name="role"
-        defaultValue={v.role || 'RESIDENT'}
+        defaultValue={v.role || defaultRole}
         error={e.role}
         options={[
           { value: 'RESIDENT', label: 'Resident looking for a worker' },

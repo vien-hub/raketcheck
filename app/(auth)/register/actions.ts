@@ -3,7 +3,7 @@
 import { DEMO_NOTICE, isDemoMode } from '@/lib/demo/mode'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { ROLE_HOME } from '@/lib/auth/roles'
+import { ROLE_HOME, safeNext } from '@/lib/auth/roles'
 import { createClient } from '@/lib/supabase/server'
 import { validateRegistration, type RegistrationInput } from '@/lib/domain/registration'
 
@@ -59,6 +59,6 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
   }
 
   // "Confirm email" switched off in Supabase (handy while testing): the user is signed in already.
-  if (data.session) redirect(ROLE_HOME[v.role])
+  if (data.session) redirect(safeNext(formData.get('next'), v.role) ?? ROLE_HOME[v.role])
   return { errors: {}, sentTo: v.email, values }
 }

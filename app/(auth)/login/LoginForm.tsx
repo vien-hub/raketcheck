@@ -7,10 +7,12 @@ import { login, type LoginState } from './actions'
 
 const INITIAL: LoginState = { error: null }
 
-export function LoginForm() {
+// `next` is the page the person was heading to; the action only follows it if it is safe (lib/auth/roles.ts).
+export function LoginForm({ next }: { next?: string }) {
   const [state, formAction, pending] = useActionState(login, INITIAL)
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      {next && <input type="hidden" name="next" value={next} />}
       <Input label="Email" name="email" defaultValue={state.email} type="email" autoComplete="username" required />
       <Input label="Password" name="password" type="password" autoComplete="current-password" required />
       {state.error && (

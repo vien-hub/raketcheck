@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { DEMO_ROLE_COOKIE, isDemoMode } from '@/lib/demo/mode'
-import { isRole } from '@/lib/auth/roles'
+import { isRole, safeNext } from '@/lib/auth/roles'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentProfile } from '@/lib/auth/session'
 import { ROLE_HOME } from '@/lib/auth/roles'
@@ -32,7 +32,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     await supabase.auth.signOut()
     return { error: 'This account is suspended or deactivated. Contact the Livelihood Desk at the barangay hall.', email }
   }
-  redirect(ROLE_HOME[profile.role])
+  redirect(safeNext(formData.get('next'), profile.role) ?? ROLE_HOME[profile.role])
 }
 
 // UserAccount.logOut()
@@ -51,5 +51,5 @@ export async function enterDemo(formData: FormData) {
   const role = formData.get('role')
   if (!isDemoMode() || !isRole(role)) redirect('/login')
   ;(await cookies()).set(DEMO_ROLE_COOKIE, role, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 8 })
-  redirect(ROLE_HOME[role])
+  redirect(safeNext(formData.get('next'), role) ?? ROLE_HOME[role])
 }
