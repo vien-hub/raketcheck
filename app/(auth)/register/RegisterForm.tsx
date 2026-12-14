@@ -12,7 +12,7 @@ export function RegisterForm() {
 
   if (state.sentTo) {
     return (
-      <div role="status" className="flex flex-col items-center gap-3 rounded-xl border bg-card px-6 py-10 text-center">
+      <div role="status" className="flex flex-col items-center gap-3 rounded-2xl border bg-card px-6 py-10 text-center shadow-soft">
         <span className="flex size-12 items-center justify-center rounded-full bg-success-soft text-success">
           <MailCheck className="size-6" aria-hidden="true" />
         </span>
