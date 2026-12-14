@@ -11,7 +11,7 @@ export function LoginForm() {
   const [state, formAction, pending] = useActionState(login, INITIAL)
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <Input label="Email" name="email" type="email" autoComplete="username" required />
+      <Input label="Email" name="email" defaultValue={state.email} type="email" autoComplete="username" required />
       <Input label="Password" name="password" type="password" autoComplete="current-password" required />
       {state.error && (
         <Alert role="alert" tone="danger">

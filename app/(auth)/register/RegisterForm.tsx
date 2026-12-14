@@ -5,7 +5,7 @@ import { Loader2, MailCheck } from 'lucide-react'
 import { Alert, Button, Input, Select } from '@/components/ui'
 import { register, type RegisterState } from './actions'
 
-const INITIAL: RegisterState = { errors: {}, sentTo: null }
+const INITIAL: RegisterState = { errors: {}, sentTo: null, values: {} }
 
 export function RegisterForm() {
   const [state, formAction, pending] = useActionState(register, INITIAL)
@@ -25,12 +25,13 @@ export function RegisterForm() {
   }
 
   const e = state.errors
+  const v = state.values
   return (
     <form action={formAction} className="flex flex-col gap-4" noValidate>
       <Select
         label="I am a"
         name="role"
-        defaultValue="RESIDENT"
+        defaultValue={v.role || 'RESIDENT'}
         error={e.role}
         options={[
           { value: 'RESIDENT', label: 'Resident looking for a worker' },
@@ -38,11 +39,11 @@ export function RegisterForm() {
         ]}
       />
       <div className="grid gap-4 sm:grid-cols-2">
-      <Input label="Full name" name="fullName" autoComplete="name" required error={e.fullName} />
-      <Input label="Mobile number" name="contactNumber" type="tel" autoComplete="tel" placeholder="09171234567" required error={e.contactNumber} />
+      <Input label="Full name" name="fullName" defaultValue={v.fullName} autoComplete="name" required error={e.fullName} />
+      <Input label="Mobile number" name="contactNumber" defaultValue={v.contactNumber} type="tel" autoComplete="tel" placeholder="09171234567" required error={e.contactNumber} />
       </div>
-      <Input label="Purok / zone" name="purokZone" required error={e.purokZone} />
-      <Input label="Email" name="email" type="email" autoComplete="email" required error={e.email} />
+      <Input label="Purok / zone" name="purokZone" defaultValue={v.purokZone} required error={e.purokZone} />
+      <Input label="Email" name="email" defaultValue={v.email} type="email" autoComplete="email" required error={e.email} />
       <Input
         label="Password"
         name="password"

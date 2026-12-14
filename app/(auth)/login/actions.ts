@@ -8,28 +8,29 @@ import { createClient } from '@/lib/supabase/server'
 import { getCurrentProfile } from '@/lib/auth/session'
 import { ROLE_HOME } from '@/lib/auth/roles'
 
-export type LoginState = { error: string | null }
+// email is sent back so the field is not emptied after a failed sign-in (React 19 clears forms after an action).
+export type LoginState = { error: string | null; email?: string }
 
 // S1/A2 Log In: UserAccount.login(email, password) : Session. Suspended or deactivated accounts are refused.
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  if (isDemoMode()) return { error: 'Preview mode: choose a sample account below.' }
   const email = String(formData.get('email') ?? '').trim().toLowerCase()
+  if (isDemoMode()) return { error: 'Preview mode: choose a sample account below.', email }
   const password = String(formData.get('password') ?? '')
-  if (!email || !password) return { error: 'Enter your email and password.' }
-  if (email.length > 254 || password.length > 200) return { error: 'Invalid email or password.' }
+  if (!email || !password) return { error: 'Enter your email and password.', email }
+  if (email.length > 254 || password.length > 200) return { error: 'Invalid email or password.', email }
 
   const supabase = await createClient()
   const { error } = await supabase.auth.signInWithPassword({ email, password })
   // Same message for every failure, so it does not reveal which emails exist.
   if (error) {
-    if (error.code === 'email_not_confirmed') return { error: 'Confirm your email first. Check your inbox for the link.' }
-    return { error: 'Invalid email or password.' }
+    if (error.code === 'email_not_confirmed') return { error: 'Confirm your email first. Check your inbox for the link.', email }
+    return { error: 'Invalid email or password.', email }
   }
 
   const profile = await getCurrentProfile()
   if (!profile) {
     await supabase.auth.signOut()
-    return { error: 'This account is suspended or deactivated. Contact the Livelihood Desk at the barangay hall.' }
+    return { error: 'This account is suspended or deactivated. Contact the Livelihood Desk at the barangay hall.', email }
   }
   redirect(ROLE_HOME[profile.role])
 }
