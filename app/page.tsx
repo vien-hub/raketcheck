@@ -32,19 +32,10 @@ import { TRADE_CATEGORIES, TRADE_LABEL } from '@/lib/domain/enums'
 const HERO_SRC = '/hero.jpg'
 const hasHeroPhoto = existsSync(path.join(process.cwd(), 'public', HERO_SRC))
 
-// Searches go straight to the directory. Signed-out visitors are asked to sign in first and then land on
+// Trade tiles open the directory. Signed-out visitors are asked to sign in first and then land on
 // these same results (the proxy remembers the page in ?next=).
 const DIRECTORY = '/resident/directory'
 const tradeHref = (trade: string) => `${DIRECTORY}?trade=${trade}`
-
-// Short names for the quick links under the hero search.
-const TRADE_SHORT: Record<(typeof TRADE_CATEGORIES)[number], string> = {
-  PLUMBING_WATERWORKS: 'Plumbing',
-  ELECTRICAL_APPLIANCE_REPAIR: 'Electrical',
-  CARPENTRY_MASONRY: 'Carpentry',
-  HOUSEHOLD_UTILITY_HELP: 'Household help',
-  MOTORCYCLE_BIKE_REPAIR: 'Motorcycle repair',
-}
 
 // Example services shown when a trade tile is hovered or focused.
 const TRADE_EXAMPLES: Record<(typeof TRADE_CATEGORIES)[number], string> = {
@@ -177,20 +168,6 @@ export default function HomePage() {
                 <Link href="/login" className={buttonClass('ghost', 'bg-white/12 px-7 text-white backdrop-blur-md hover:bg-white/20 hover:text-white', 'lg')}>
                   Sign in
                 </Link>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
-                <span className="mr-1 text-white/50">Popular:</span>
-                {TRADE_CATEGORIES.map((t) => (
-                  <Link
-                    key={t}
-                    href={tradeHref(t)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 px-3 text-white/80 transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-brand hover:text-brand focus-visible:ring-2 focus-visible:ring-white/40"
-                  >
-                    <TradeIcon trade={t} className="size-3.5" />
-                    {TRADE_SHORT[t]}
-                  </Link>
-                ))}
               </div>
 
               <p className="mt-8 text-sm text-white/60">
