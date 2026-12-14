@@ -10,9 +10,7 @@ import {
   Check,
   Home,
   IdCard,
-  MapPin,
   Plus,
-  Search,
   ShieldCheck,
   Star,
   Wrench,
@@ -167,43 +165,19 @@ export default function HomePage() {
                 rated by neighbors after real jobs.
               </p>
 
-              {/* Search: the fastest way in */}
-              <form
-                action={DIRECTORY}
-                role="search"
-                aria-label="Find a worker"
-                className="mt-9 grid gap-2 rounded-3xl border border-white/15 bg-white/[0.07] p-2 backdrop-blur-xl transition-[border-color,box-shadow] duration-300 focus-within:border-brand/60 focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_18%,transparent)] sm:grid-cols-[1.3fr_1fr_auto] sm:rounded-full"
-              >
-                <label className="relative flex items-center">
-                  <span className="sr-only">What do you need?</span>
-                  <Wrench className="pointer-events-none absolute left-4 size-4 text-white/60" aria-hidden="true" />
-                  <select
-                    name="trade"
-                    defaultValue=""
-                    className="h-12 w-full appearance-none rounded-full bg-transparent pr-4 pl-11 text-[15px] text-white outline-none hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-white/40 [&>option]:bg-neutral-900"
-                  >
-                    <option value="">What do you need? (any trade)</option>
-                    {TRADE_CATEGORIES.map((t) => (
-                      <option key={t} value={t}>
-                        {TRADE_LABEL[t]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="relative flex items-center sm:border-l sm:border-white/15">
-                  <span className="sr-only">Your purok or zone</span>
-                  <MapPin className="pointer-events-none absolute left-4 size-4 text-white/60" aria-hidden="true" />
-                  <input
-                    name="purok"
-                    placeholder="Your purok, e.g. Purok 3"
-                    className="h-12 w-full rounded-full bg-transparent pr-4 pl-11 text-[15px] text-white outline-none placeholder:text-white/50 hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-white/40"
-                  />
-                </label>
-                <button className={buttonClass('primary', 'h-12 bg-brand px-7 text-[15px] font-semibold text-brand-foreground hover:bg-brand hover:brightness-110')}>
-                  <Search aria-hidden="true" />
-                  Search
-                </button>
-              </form>
+              {/* Finding a worker needs an account, so the hero leads to sign-up and sign-in. */}
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Link
+                  href="/register"
+                  className={buttonClass('primary', 'group bg-brand px-7 font-semibold text-brand-foreground hover:bg-brand hover:brightness-110', 'lg')}
+                >
+                  Create a free account
+                  <ArrowRight aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+                </Link>
+                <Link href="/login" className={buttonClass('ghost', 'bg-white/12 px-7 text-white backdrop-blur-md hover:bg-white/20 hover:text-white', 'lg')}>
+                  Sign in
+                </Link>
+              </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
                 <span className="mr-1 text-white/50">Popular:</span>
