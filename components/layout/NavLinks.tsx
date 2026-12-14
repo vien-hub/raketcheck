@@ -31,7 +31,7 @@ export function NavLinks({ role, onNavigate }: { role: Role; onNavigate?: () => 
               className={cn(
                 'group relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all duration-200 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
                 current
-                  ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-soft ring-1 ring-primary/10 ring-inset'
+                  ? 'bg-sidebar-accent text-sidebar-accent-foreground ring-1 ring-border ring-inset'
                   : 'text-muted-foreground hover:translate-x-0.5 hover:bg-accent hover:text-foreground'
               )}
             >

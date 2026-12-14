@@ -1,12 +1,11 @@
 import { cn } from '@/lib/utils'
 
+// Greyscale shades to match the black-and-white brand; a person keeps the same one.
 const PALETTE = [
-  'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
-  'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
-  'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200',
-  'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200',
-  'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200',
-  'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-200',
+  'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900',
+  'bg-neutral-200 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100',
+  'bg-neutral-700 text-white dark:bg-neutral-300 dark:text-neutral-900',
+  'bg-neutral-100 text-neutral-800 ring-1 ring-neutral-300 ring-inset dark:bg-neutral-900 dark:text-neutral-200 dark:ring-neutral-700',
 ]
 
 export function initials(name: string) {
