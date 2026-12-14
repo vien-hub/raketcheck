@@ -14,18 +14,18 @@
 */
 :root {
   color-scheme: light;
-  --radius: 0.75rem;
+  --radius: 0.875rem;
 
-  --background: #f6f7f5;
-  --foreground: #121a16;
+  --background: #f5f7f6;
+  --foreground: #0f1713;
   --card: #ffffff;
   --card-foreground: #121a16;
   --popover: #ffffff;
   --popover-foreground: #121a16;
 
-  --primary: #16794b;
+  --primary: #0f7a4c;
   --primary-foreground: #ffffff;
-  --primary-hover: #11643d;
+  --primary-hover: #0b643e;
   --secondary: #eaf3ee;
   --secondary-foreground: #0f4d31;
   --muted: #eff1ee;
@@ -35,9 +35,9 @@
   --destructive: #b42339;
   --destructive-foreground: #ffffff;
 
-  --border: #e3e7e4;
-  --input: #cfd5d1;
-  --ring: #16794b;
+  --border: #e4e9e6;
+  --input: #cfd6d2;
+  --ring: #0f7a4c;
 
   --highlight: #fff0e1;
   --highlight-foreground: #9a4307;
@@ -52,13 +52,16 @@
   --neutral: #5a645f;
   --neutral-soft: #eff1ee;
 
-  --sidebar: #ffffff;
+  --sidebar: #fbfcfb;
   --sidebar-foreground: #121a16;
-  --sidebar-primary: #16794b;
+  --sidebar-primary: #0f7a4c;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eaf3ee;
+  --sidebar-accent: #e6f3ec;
   --sidebar-accent-foreground: #0f4d31;
-  --sidebar-border: #e3e7e4;
+  --sidebar-border: #e4e9e6;
+
+  --shadow-color: 150 25% 18%;
+  --glow: rgba(15, 122, 76, 0.14);
 }
 
 [data-theme="dark"] {
@@ -107,6 +110,9 @@
   --sidebar-accent: #17291f;
   --sidebar-accent-foreground: #a8e6c6;
   --sidebar-border: #202925;
+
+  --shadow-color: 0 0% 0%;
+  --glow: rgba(63, 194, 131, 0.14);
 }
 
 @theme inline {
@@ -159,17 +165,101 @@
   --color-sidebar-border: var(--sidebar-border);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Layered, slightly tinted shadows: soft for resting cards, lift for hover, float for menus and previews. */
+  --shadow-soft: 0 1px 2px hsl(var(--shadow-color) / 0.04), 0 2px 8px -2px hsl(var(--shadow-color) / 0.06);
+  --shadow-lift: 0 2px 4px hsl(var(--shadow-color) / 0.04), 0 14px 30px -10px hsl(var(--shadow-color) / 0.16);
+  --shadow-float: 0 4px 8px hsl(var(--shadow-color) / 0.05), 0 28px 56px -16px hsl(var(--shadow-color) / 0.25);
+
+  /* Page content eases in; children of .stagger follow one after another. */
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "cv11", "ss01";
   }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
   ::selection {
     @apply bg-primary/20;
   }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Frosted panel for sticky bars and the phone tab bar. */
+  .glass {
+    background-color: color-mix(in oklab, var(--background) 78%, transparent);
+    backdrop-filter: saturate(1.6) blur(14px);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  }
+  /* Soft brand-tinted wash at the top of a page. */
+  .bg-glow {
+    background-image: radial-gradient(64rem 24rem at 50% -10rem, var(--glow), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  /* Brand gradient text for hero accents. */
+  .text-gradient {
+    background-image: linear-gradient(100deg, var(--primary) 5%, #13a56b 55%, #d9772a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  [data-theme="dark"] .text-gradient {
+    background-image: linear-gradient(100deg, var(--primary) 5%, #6ee7b7 55%, #ffb877 100%);
+  }
+  /* Direct children fade up one after another. */
+  .stagger > * {
+    animation: var(--animate-fade-up);
+  }
+  .stagger > :nth-child(2) { animation-delay: 60ms; }
+  .stagger > :nth-child(3) { animation-delay: 120ms; }
+  .stagger > :nth-child(4) { animation-delay: 180ms; }
+  .stagger > :nth-child(5) { animation-delay: 240ms; }
+  .stagger > :nth-child(n + 6) { animation-delay: 300ms; }
 }

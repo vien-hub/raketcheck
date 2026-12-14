@@ -19,7 +19,7 @@ export function UserMenu({ name, roleLabel, compact = false }: { name: string; r
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          'flex items-center gap-3 rounded-lg text-left outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/40 data-[state=open]:bg-accent',
+          'flex items-center gap-3 rounded-xl text-left outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/40 data-[state=open]:bg-accent',
           compact ? 'p-1' : 'w-full p-2'
         )}
       >

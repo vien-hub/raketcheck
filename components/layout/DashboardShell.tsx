@@ -4,11 +4,10 @@ import { ROLE_LABEL } from '@/lib/domain/enums'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { isDemoMode } from '@/lib/demo/mode'
 import { Brand } from '@/components/brand/Logo'
-import { MobileNav } from './MobileNav'
-import { NavLinks } from './NavLinks'
+import { BottomNav, NavLinks } from './NavLinks'
 import { UserMenu } from './UserMenu'
 
-// Shared frame for every module page: role-based sidebar (a slide-in menu on phones), page header and the
+// Shared frame for every module page: role-based sidebar (a bottom tab bar on phones), page header and the
 // account menu with Sign out. Build each module's real UI inside {children}.
 export default function DashboardShell({
   profile,
@@ -29,24 +28,26 @@ export default function DashboardShell({
   return (
     <div className="flex min-h-dvh">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
-        <div className="flex h-16 items-center justify-between px-5">
+      <aside className="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+        <div className="flex h-18 items-center justify-between px-5">
           <Brand />
           <ThemeToggle />
         </div>
-        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-2">
-          <p className="px-3 pb-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{ROLE_LABEL[profile.role]}</p>
+        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-3">
+          <p className="mb-2 flex items-center gap-2 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+            <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+            {ROLE_LABEL[profile.role]}
+          </p>
           <NavLinks role={profile.role} />
         </nav>
-        <div className="border-t border-sidebar-border p-3">
+        <div className="m-3 rounded-2xl border border-sidebar-border bg-card p-1.5 shadow-soft">
           <UserMenu name={profile.fullName} roleLabel={roleLabel} />
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Phone and tablet top bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur-md lg:hidden">
-          <MobileNav role={profile.role} footer={<UserMenu name={profile.fullName} roleLabel={roleLabel} />} />
+        <header className="glass sticky top-0 z-30 flex h-14 items-center gap-2 border-b px-4 lg:hidden">
           <Brand className="text-[15px]" size={28} />
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
@@ -54,7 +55,7 @@ export default function DashboardShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+        <main className="bg-glow mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:py-10">
           {demo && (
             <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-highlight-foreground/15 bg-highlight px-3.5 py-2.5 text-sm text-highlight-foreground">
               <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -63,16 +64,18 @@ export default function DashboardShell({
               </p>
             </div>
           )}
-          <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <header className="mb-8 flex animate-fade-up flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{title}</h1>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-[30px]">{title}</h1>
               {subtitle && <p className="mt-1.5 max-w-[70ch] text-sm text-muted-foreground sm:text-[15px]">{subtitle}</p>}
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
           </header>
-          <div className="flex flex-col gap-6">{children}</div>
+          <div className="stagger flex flex-col gap-6">{children}</div>
         </main>
       </div>
+
+      <BottomNav role={profile.role} />
     </div>
   )
 }
