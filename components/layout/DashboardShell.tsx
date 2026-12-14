@@ -66,7 +66,7 @@ export default function DashboardShell({
           )}
           <header className="mb-8 flex animate-fade-up flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-              <h1 className="text-2xl font-bold tracking-tight sm:text-[30px]">{title}</h1>
+              <h1 className="text-2xl font-medium tracking-[-0.03em] sm:text-[32px]">{title}</h1>
               {subtitle && <p className="mt-1.5 max-w-[70ch] text-sm text-muted-foreground sm:text-[15px]">{subtitle}</p>}
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

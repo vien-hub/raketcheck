@@ -75,7 +75,7 @@ export function Stars({ value, className }: { value: number; className?: string 
     <span className={cn('inline-flex items-center gap-1.5 text-sm', className)} aria-label={`${value.toFixed(1)} out of 5 stars`}>
       <span aria-hidden="true" className="inline-flex">
         {[1, 2, 3, 4, 5].map((n) => (
-          <svg key={n} viewBox="0 0 20 20" className={cn('size-4', n <= full ? 'text-amber-500' : 'text-input')} fill="currentColor">
+          <svg key={n} viewBox="0 0 20 20" className={cn('size-4', n <= full ? 'text-foreground' : 'text-input')} fill="currentColor">
             <path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.5 7.7l5.9-.8L10 1.5z" />
           </svg>
         ))}

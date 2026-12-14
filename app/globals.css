@@ -7,8 +7,10 @@
 /*
   Design tokens, named the shadcn/ui way (background, card, primary, muted, accent, destructive, border, input,
   ring, sidebar-*), so components added later with `npx shadcn add <name>` match the rest of the app.
-  RaketCheck extras: success / warning / danger / info (each with a -soft background) for status badges, and
-  `highlight`, the warm "raket" orange used sparingly for tags and callouts.
+  The brand is black and white: primary is near-black in light mode and near-white in dark mode, and every
+  surface is a neutral grey. Colour is kept only for meaning: success / warning / danger / info (each with a
+  -soft background) on status badges. `highlight` is a neutral tag tint.
+  A subtree can force the dark palette with data-theme="dark" (the landing hero does this).
   Use the token classes (bg-card, text-muted-foreground, bg-success-soft ...) instead of hard-coded colors so
   light and dark stay in sync. Text pairs are at least 4.5:1.
 */
@@ -16,31 +18,31 @@
   color-scheme: light;
   --radius: 0.875rem;
 
-  --background: #f5f7f6;
-  --foreground: #0f1713;
+  --background: #fafafa;
+  --foreground: #0a0a0a;
   --card: #ffffff;
-  --card-foreground: #121a16;
+  --card-foreground: #0a0a0a;
   --popover: #ffffff;
-  --popover-foreground: #121a16;
+  --popover-foreground: #0a0a0a;
 
-  --primary: #0f7a4c;
-  --primary-foreground: #ffffff;
-  --primary-hover: #0b643e;
-  --secondary: #eaf3ee;
-  --secondary-foreground: #0f4d31;
-  --muted: #eff1ee;
-  --muted-foreground: #5a645f;
-  --accent: #eef1ee;
-  --accent-foreground: #121a16;
+  --primary: #0a0a0a;
+  --primary-foreground: #fafafa;
+  --primary-hover: #262626;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #171717;
+  --muted: #f2f2f2;
+  --muted-foreground: #5c5c5c;
+  --accent: #f0f0f0;
+  --accent-foreground: #0a0a0a;
   --destructive: #b42339;
   --destructive-foreground: #ffffff;
 
-  --border: #e4e9e6;
-  --input: #cfd6d2;
-  --ring: #0f7a4c;
+  --border: #e6e6e6;
+  --input: #d4d4d4;
+  --ring: #0a0a0a;
 
-  --highlight: #fff0e1;
-  --highlight-foreground: #9a4307;
+  --highlight: #f0f0f0;
+  --highlight-foreground: #262626;
   --success: #12684a;
   --success-soft: #e3f3ea;
   --warning: #84520b;
@@ -49,49 +51,49 @@
   --danger-soft: #fbe8eb;
   --info: #1d5d84;
   --info-soft: #e5f0f7;
-  --neutral: #5a645f;
-  --neutral-soft: #eff1ee;
+  --neutral: #5c5c5c;
+  --neutral-soft: #f0f0f0;
 
-  --sidebar: #fbfcfb;
-  --sidebar-foreground: #121a16;
-  --sidebar-primary: #0f7a4c;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e6f3ec;
-  --sidebar-accent-foreground: #0f4d31;
-  --sidebar-border: #e4e9e6;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #0a0a0a;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #f2f2f2;
+  --sidebar-accent-foreground: #0a0a0a;
+  --sidebar-border: #e6e6e6;
 
-  --shadow-color: 150 25% 18%;
-  --glow: rgba(15, 122, 76, 0.14);
+  --shadow-color: 0 0% 0%;
+  --glow: rgba(0, 0, 0, 0.04);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --background: #0c110f;
-  --foreground: #edf2ef;
-  --card: #141b18;
-  --card-foreground: #edf2ef;
-  --popover: #18201c;
-  --popover-foreground: #edf2ef;
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #121212;
+  --card-foreground: #fafafa;
+  --popover: #161616;
+  --popover-foreground: #fafafa;
 
-  --primary: #3fc283;
-  --primary-foreground: #06140d;
-  --primary-hover: #63d29c;
-  --secondary: #17291f;
-  --secondary-foreground: #a8e6c6;
-  --muted: #1a221e;
-  --muted-foreground: #a1ada6;
-  --accent: #1e2823;
-  --accent-foreground: #edf2ef;
+  --primary: #fafafa;
+  --primary-foreground: #0a0a0a;
+  --primary-hover: #e0e0e0;
+  --secondary: #1c1c1c;
+  --secondary-foreground: #ededed;
+  --muted: #181818;
+  --muted-foreground: #a3a3a3;
+  --accent: #1f1f1f;
+  --accent-foreground: #fafafa;
   --destructive: #f08a9b;
   --destructive-foreground: #1d070b;
 
-  --border: #242e29;
-  --input: #34403a;
-  --ring: #3fc283;
+  --border: #262626;
+  --input: #363636;
+  --ring: #fafafa;
 
-  --highlight: #3a2410;
-  --highlight-foreground: #ffc796;
+  --highlight: #1f1f1f;
+  --highlight-foreground: #e5e5e5;
   --success: #7fd6ad;
   --success-soft: #133024;
   --warning: #f2c57c;
@@ -100,19 +102,19 @@
   --danger-soft: #37171d;
   --info: #9cc9ea;
   --info-soft: #132737;
-  --neutral: #a1ada6;
-  --neutral-soft: #1d2622;
+  --neutral: #a3a3a3;
+  --neutral-soft: #1f1f1f;
 
-  --sidebar: #101714;
-  --sidebar-foreground: #edf2ef;
-  --sidebar-primary: #3fc283;
-  --sidebar-primary-foreground: #06140d;
-  --sidebar-accent: #17291f;
-  --sidebar-accent-foreground: #a8e6c6;
-  --sidebar-border: #202925;
+  --sidebar: #0d0d0d;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #1c1c1c;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #222222;
 
   --shadow-color: 0 0% 0%;
-  --glow: rgba(63, 194, 131, 0.14);
+  --glow: rgba(255, 255, 255, 0.05);
 }
 
 @theme inline {
@@ -174,16 +176,6 @@
 
   /* Page content eases in; children of .stagger follow one after another. */
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-float: float 6s ease-in-out infinite;
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-8px);
-    }
-  }
   @keyframes fade-up {
     from {
       opacity: 0;
@@ -213,6 +205,8 @@
   h3 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
+    /* Plus Jakarta's space is narrow; with tight tracking, words would run together. */
+    word-spacing: 0.08em;
   }
   ::selection {
     @apply bg-primary/20;
@@ -242,16 +236,6 @@
   .bg-glow {
     background-image: radial-gradient(64rem 24rem at 50% -10rem, var(--glow), transparent 70%);
     background-repeat: no-repeat;
-  }
-  /* Brand gradient text for hero accents. */
-  .text-gradient {
-    background-image: linear-gradient(100deg, var(--primary) 5%, #13a56b 55%, #d9772a 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  [data-theme="dark"] .text-gradient {
-    background-image: linear-gradient(100deg, var(--primary) 5%, #6ee7b7 55%, #ffb877 100%);
   }
   /* Direct children fade up one after another. */
   .stagger > * {

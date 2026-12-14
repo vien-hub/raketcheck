@@ -24,7 +24,7 @@ export function CardHeader({
     <div className={cn('mb-5 flex items-start justify-between gap-3', className)}>
       <div className="flex min-w-0 items-start gap-3">
         {Icon && (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground ring-1 ring-primary/10 ring-inset">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground ring-1 ring-border ring-inset">
             <Icon className="size-[18px]" aria-hidden="true" />
           </span>
         )}
@@ -100,7 +100,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex animate-fade-up flex-col items-center gap-2 rounded-2xl border border-dashed border-input bg-card/50 px-6 py-12 text-center">
-      <span className="relative mb-1 flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-secondary to-muted text-secondary-foreground ring-1 ring-primary/10 ring-inset">
+      <span className="relative mb-1 flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-secondary to-muted text-secondary-foreground ring-1 ring-border ring-inset">
         <Icon className="size-6" aria-hidden="true" />
       </span>
       <p className="text-sm font-semibold">{title}</p>
