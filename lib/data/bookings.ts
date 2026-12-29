@@ -15,12 +15,16 @@ export type BookingRow = {
   preferredSchedule: string
   status: BookingStatus
   workerMarkedDone: boolean
+  /** When the worker marked the job as done; drives the A5 confirmation reminder. */
+  workerMarkedDoneAt: string | null
+  /** The resident has an open or handled BOOKING report on this job (A5 follow-up). */
+  reported: boolean
   createdAt: string
   rating: { stars: number; comment: string } | null
 }
 
 const COLUMNS =
-  'booking_id, resident_id, worker_id, service_description, preferred_schedule, status, worker_marked_done, created_at'
+  'booking_id, resident_id, worker_id, service_description, preferred_schedule, status, worker_marked_done, worker_marked_done_at, created_at'
 
 export async function listBookings(side: 'resident' | 'worker', userId: string): Promise<BookingRow[] | null> {
   if (isDemoMode()) return side === 'resident' ? DEMO_RESIDENT_BOOKINGS : DEMO_WORKER_BOOKINGS
@@ -35,14 +39,19 @@ export async function listBookings(side: 'resident' | 'worker', userId: string):
 
   const otherIds = [...new Set(bookings.map((b) => (side === 'resident' ? b.worker_id : b.resident_id)))]
   const ids = bookings.map((b) => b.booking_id)
-  const [{ data: people }, { data: ratings }] = await Promise.all([
+  const [{ data: people }, { data: ratings }, { data: reports }] = await Promise.all([
     otherIds.length
       ? supabase.from('profiles').select('user_id, full_name, purok_zone').in('user_id', otherIds)
       : Promise.resolve({ data: [] as { user_id: string; full_name: string; purok_zone: string }[] }),
     ids.length
       ? supabase.from('ratings').select('booking_id, stars, comment').in('booking_id', ids)
       : Promise.resolve({ data: [] as { booking_id: string; stars: number; comment: string }[] }),
+    // RLS shows a resident only their own reports, so a worker always gets none here.
+    side === 'resident' && ids.length
+      ? supabase.from('reports').select('target_id').eq('target_type', 'BOOKING').in('target_id', ids)
+      : Promise.resolve({ data: [] as { target_id: string }[] }),
   ])
+  const reportedIds = new Set((reports ?? []).map((r) => r.target_id))
   const personById = new Map((people ?? []).map((p) => [p.user_id, p]))
   const ratingByBooking = new Map((ratings ?? []).map((r) => [r.booking_id, r]))
 
@@ -59,6 +68,8 @@ export async function listBookings(side: 'resident' | 'worker', userId: string):
       preferredSchedule: b.preferred_schedule,
       status: b.status,
       workerMarkedDone: b.worker_marked_done,
+      workerMarkedDoneAt: b.worker_marked_done_at,
+      reported: reportedIds.has(b.booking_id),
       createdAt: b.created_at,
       rating: rating ? { stars: rating.stars, comment: rating.comment } : null,
     }

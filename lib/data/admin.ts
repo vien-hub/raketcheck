@@ -75,9 +75,12 @@ export type ReportItem = {
   reporterName: string
   createdAt: string
   resolution: string | null
-  /** The owner of the reported profile, or the author of the reported review (same rule as report_subject). */
+  /** The owner of the reported profile, the author of the reported review, or the worker of the reported booking
+   *  (same rule as report_subject). */
   subject: { id: string; name: string; accountStatus: AccountStatus } | null
   reviewText: string | null
+  /** For a BOOKING report: the job description the worker marked as done. */
+  bookingText: string | null
 }
 
 export async function getReports(status: ReportStatus | 'ALL' = 'OPEN'): Promise<ReportItem[] | null> {
@@ -97,16 +100,22 @@ export async function getReports(status: ReportStatus | 'ALL' = 'OPEN'): Promise
     ? await supabase.from('ratings').select('rating_id, booking_id, stars, comment').in('rating_id', reviewIds)
     : { data: [] as { rating_id: string; booking_id: string; stars: number; comment: string }[] }
   const reviewById = new Map((reviews ?? []).map((r) => [r.rating_id, r]))
-  // A review's author is the resident of its booking.
-  const bookingIds = (reviews ?? []).map((r) => r.booking_id)
+  // A review's author is the resident of its booking; a reported booking is about its worker.
+  const bookingIds = [
+    ...(reviews ?? []).map((r) => r.booking_id),
+    ...reports.filter((r) => r.target_type === 'BOOKING').map((r) => r.target_id),
+  ]
   const { data: bookings } = bookingIds.length
-    ? await supabase.from('bookings').select('booking_id, resident_id').in('booking_id', bookingIds)
-    : { data: [] as { booking_id: string; resident_id: string }[] }
-  const authorByBooking = new Map((bookings ?? []).map((b) => [b.booking_id, b.resident_id]))
+    ? await supabase.from('bookings').select('booking_id, resident_id, worker_id, service_description').in('booking_id', bookingIds)
+    : { data: [] as { booking_id: string; resident_id: string; worker_id: string; service_description: string }[] }
+  const bookingById = new Map((bookings ?? []).map((b) => [b.booking_id, b]))
 
   const subjectId = (r: (typeof reports)[number]) => {
     const review = reviewById.get(r.target_id)
-    return reportSubjectId(r.target_type, r.target_id, review && authorByBooking.get(review.booking_id))
+    return reportSubjectId(r.target_type, r.target_id, {
+      reviewAuthorId: review && bookingById.get(review.booking_id)?.resident_id,
+      bookingWorkerId: bookingById.get(r.target_id)?.worker_id,
+    })
   }
   const peopleIds = [...new Set(reports.flatMap((r) => [r.reporter_id, subjectId(r)]).filter((x): x is string => !!x))]
   const { data: people } = peopleIds.length
@@ -129,6 +138,7 @@ export async function getReports(status: ReportStatus | 'ALL' = 'OPEN'): Promise
       resolution: r.resolution,
       subject: subject ? { id: subject.user_id, name: subject.full_name, accountStatus: subject.account_status } : null,
       reviewText: review ? `${review.stars}★ ${review.comment}` : null,
+      bookingText: r.target_type === 'BOOKING' ? (bookingById.get(r.target_id)?.service_description ?? null) : null,
     }
   })
 }

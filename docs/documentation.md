@@ -27,7 +27,7 @@ the resident confirmed as completed.
 | Booking and Feedback (resident) | Send Booking Request (includes View Worker Profile) | worker profile page, `sendBookingRequest` |
 | | Confirm Job Completion, extended by Rate and Comment on Worker | `resident/bookings`, `updateBooking`, `rateWorker` |
 | Resident Portal | Track My Bookings, Cancel Booking | `app/(modules)/resident/bookings` |
-| | Report Profile or Review | `components/resident/ReportForm.tsx`, `fileReport` |
+| | Report Profile or Review (and an unfinished job marked as done, A5) | `components/resident/ReportForm.tsx`, `fileReport` |
 | Worker Portal | Upload ID and Barangay Clearance, View Verification Status | `app/(modules)/worker/verification` |
 | | Manage Profile and Portfolio | `app/(modules)/worker/profile` |
 | | View Ratings and Score | `app/(modules)/worker/ratings` |
@@ -69,6 +69,7 @@ database (`docs/database/triggers.sql` and `rls.sql`, the real gatekeeper).
 | S5, A4 | New bookings start `PENDING`; only the worker accepts or declines |
 | A6 | The resident cancels only while `PENDING` or `ACCEPTED`, and not once the worker has marked the job as done (then only confirming is possible) |
 | S6, A5 | The worker marks done; the resident confirms (status `COMPLETED`, completed-job count +1); one rating of 1 to 5 stars by the booking owner; reliability score recomputed |
+| A5 follow-up | On a job marked done, the resident confirms it or reports a problem (`BOOKING` report, about the worker). If they do neither for 3 business days (Monday to Friday, Philippine time; public holidays not skipped), the booking card and resident home show a reminder. A reminder only: the system never confirms or changes a booking by itself. `confirmationFollowUp` in `lib/domain/booking.ts`; `worker_marked_done_at` set by the bookings trigger |
 | S7, A7 | Reports start `OPEN`; the administrator dismisses or confirms the violation, which suspends the related account (the owner of a reported profile, or the author of a reported review, never the worker a review is about); the report is then closed |
 | S8, A9 | Only administrators change roles and account status, never their own; only the head administrator grants the administrator role or provisions administrator accounts |
 | S9, A10 | Analytics through `dashboard_stats()`; the audit log is append-only and readable by administrators only |

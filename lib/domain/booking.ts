@@ -89,3 +89,57 @@ export function canRate(input: {
 export function isFutureSchedule(schedule: Date, now: Date = new Date()): boolean {
   return !Number.isNaN(schedule.getTime()) && schedule.getTime() >= now.getTime()
 }
+
+// ---------- A5 follow-up on a job the worker marked as done ----------
+// The resident is the one who acts: confirm the completion, or report a problem with the job (a BOOKING report to
+// the Livelihood Desk). If they do neither for CONFIRMATION_REMINDER_BUSINESS_DAYS business days, the system
+// reminds them. It is a reminder only: the system never confirms or changes a booking by itself.
+
+export const CONFIRMATION_REMINDER_BUSINESS_DAYS = 3
+
+// Weekends are counted in Philippine time (UTC+8, no daylight saving). Public holidays are not skipped.
+const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
+
+function isWeekendInManila(time: number): boolean {
+  const day = new Date(time + MANILA_OFFSET_MS).getUTCDay()
+  return day === 0 || day === 6
+}
+
+/** The moment `days` business days (Monday to Friday) after `from`, at the same time of day. */
+export function addBusinessDays(from: Date, days: number): Date {
+  let time = from.getTime()
+  let left = days
+  while (left > 0) {
+    time += DAY_MS
+    if (!isWeekendInManila(time)) left--
+  }
+  return new Date(time)
+}
+
+/** A5: the resident may report a problem only on their own job that waits for their confirmation (DB: reports_rules). */
+export function canReportJob(current: BookingSnapshot): boolean {
+  return current.status === 'ACCEPTED' && current.workerMarkedDone
+}
+
+export type ConfirmationFollowUp =
+  | { kind: 'none' }
+  | { kind: 'reported' }
+  | { kind: 'waiting'; remindAt: Date }
+  | { kind: 'reminder'; since: Date }
+
+/** What the resident sees on a job the worker marked as done. */
+export function confirmationFollowUp(input: {
+  status: BookingStatus
+  workerMarkedDone: boolean
+  workerMarkedDoneAt: Date | null
+  reported: boolean
+  now?: Date
+}): ConfirmationFollowUp {
+  if (!canReportJob(input)) return { kind: 'none' }
+  if (input.reported) return { kind: 'reported' }
+  if (!input.workerMarkedDoneAt || Number.isNaN(input.workerMarkedDoneAt.getTime())) return { kind: 'none' }
+  const remindAt = addBusinessDays(input.workerMarkedDoneAt, CONFIRMATION_REMINDER_BUSINESS_DAYS)
+  const now = input.now ?? new Date()
+  return now.getTime() >= remindAt.getTime() ? { kind: 'reminder', since: remindAt } : { kind: 'waiting', remindAt }
+}
