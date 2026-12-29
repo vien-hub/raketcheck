@@ -8,6 +8,8 @@ const BY_PREFIX: [string, string][] = [
   ['booking locked', 'This booking is already closed.'],
   ['report locked', 'This report was already handled.'],
   ['not bookable', 'This worker cannot take bookings right now.'],
+  ['invalid schedule', 'Choose a date and time in the future.'],
+  ['invalid status', 'That change is not allowed for this record. Reload the page.'],
   ['portfolio full', 'You can have up to 3 portfolio photos. Remove one first.'],
   ['remarks required', 'Enter the reason for rejecting.'],
   ['not submitted', 'The worker has not uploaded both documents yet.'],

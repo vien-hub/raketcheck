@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyBookingAction, availableActions, canRate } from '@/lib/domain/booking'
+import { applyBookingAction, availableActions, canRate, isFutureSchedule } from '@/lib/domain/booking'
 
 const pending = { status: 'PENDING', workerMarkedDone: false } as const
 const accepted = { status: 'ACCEPTED', workerMarkedDone: false } as const
@@ -48,5 +48,22 @@ describe('booking life cycle (S5, S6, A5, A6)', () => {
     expect(canRate({ status: 'COMPLETED', isOwner: false, alreadyRated: false })).toBe(false)
     expect(canRate({ status: 'COMPLETED', isOwner: true, alreadyRated: true })).toBe(false)
     expect(canRate({ status: 'ACCEPTED', isOwner: true, alreadyRated: false })).toBe(false)
+  })
+})
+
+describe('preferred schedule must be ahead (S5 step 3, A4)', () => {
+  const now = new Date('2027-01-10T08:00:00Z')
+
+  it('accepts a schedule later than now, or exactly now', () => {
+    expect(isFutureSchedule(new Date('2027-01-11T09:00:00Z'), now)).toBe(true)
+    expect(isFutureSchedule(new Date(now), now)).toBe(true)
+  })
+
+  it('refuses a schedule in the past', () => {
+    expect(isFutureSchedule(new Date('2027-01-10T07:59:59Z'), now)).toBe(false)
+  })
+
+  it('refuses an invalid date', () => {
+    expect(isFutureSchedule(new Date('not a date'), now)).toBe(false)
   })
 })

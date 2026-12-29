@@ -79,3 +79,9 @@ export function canRate(input: {
 }): boolean {
   return input.isOwner && input.status === 'COMPLETED' && !input.alreadyRated
 }
+
+// S5 step 3 / A4 "Check worker is verified and date is ahead": a new booking needs a preferred schedule that is
+// not in the past. The database checks the same on insert (bookings_status_flow, "invalid schedule").
+export function isFutureSchedule(schedule: Date, now: Date = new Date()): boolean {
+  return !Number.isNaN(schedule.getTime()) && schedule.getTime() >= now.getTime()
+}
