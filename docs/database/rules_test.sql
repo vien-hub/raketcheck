@@ -51,11 +51,16 @@ INSERT INTO reports (reporter_id, target_type, target_id, reason) SELECT auth.ui
 
 -- admin suspends via report
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
-SELECT report_subject(report_id) = '00000000-0000-0000-0000-00000000000c' AS subject_ok FROM reports;
+-- a reported review's subject is its author (resident b), not the reviewed worker (c)
+SELECT report_subject(report_id) = '00000000-0000-0000-0000-00000000000b' AS subject_is_review_author FROM reports;
 UPDATE profiles SET account_status='SUSPENDED' WHERE user_id=(SELECT report_subject(report_id) FROM reports);
 UPDATE reports SET status='RESOLVED', resolution='confirmed';
 SELECT status, resolved_by IS NOT NULL AS by FROM reports;
+SELECT account_status AS review_author_status, (SELECT account_status FROM profiles WHERE user_id='00000000-0000-0000-0000-00000000000c') AS reviewed_worker_status FROM profiles WHERE user_id='00000000-0000-0000-0000-00000000000b';
+-- a suspended worker leaves the directory (then resident b is reactivated for the checks below)
+UPDATE profiles SET account_status='SUSPENDED' WHERE user_id='00000000-0000-0000-0000-00000000000c';
 SELECT count(*) AS directory_after_suspend FROM worker_directory;
+UPDATE profiles SET account_status='ACTIVE' WHERE user_id='00000000-0000-0000-0000-00000000000b';
 SELECT dashboard_stats();
 SELECT action FROM audit_logs ORDER BY log_id;
 DO $$ BEGIN DELETE FROM audit_logs; RAISE NOTICE 'checked delete'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok audit delete blocked: %', SQLERRM; END $$;

@@ -42,7 +42,7 @@ export default async function ReportsPage({ searchParams }: PageProps<'/admin/re
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-semibold">
-                  {r.targetType === 'PROFILE' ? 'Profile' : 'Review'} of {r.subject?.name ?? 'unknown worker'}
+                  {r.targetType === 'PROFILE' ? 'Profile of' : 'Review by'} {r.subject?.name ?? 'unknown user'}
                   {r.subject && r.subject.accountStatus !== 'ACTIVE' && (
                     <StatusBadge status={r.subject.accountStatus} className="ml-2" />
                   )}
