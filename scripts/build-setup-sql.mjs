@@ -3,6 +3,7 @@
 // setup.sql is out of date.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 export const PARTS = ['schema.sql', 'triggers.sql', 'rls.sql', 'storage.sql']
 const dir = join(import.meta.dirname, '..', 'docs', 'database')
@@ -20,7 +21,8 @@ export function buildSetupSql() {
   return header + '\nBEGIN;\n\n' + body + '\nCOMMIT;\n'
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+// Run directly (`node scripts/build-setup-sql.mjs`), not imported by the test. pathToFileURL handles Windows paths.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   writeFileSync(join(dir, 'setup.sql'), buildSetupSql())
   console.log('Wrote docs/database/setup.sql')
 }
