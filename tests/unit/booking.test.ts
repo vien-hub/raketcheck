@@ -24,6 +24,13 @@ describe('booking life cycle (S5, S6, A5, A6)', () => {
     }
   })
 
+  it('does not let the resident cancel a job the worker marked as done (A5, A6)', () => {
+    expect(applyBookingAction(done, 'cancel', 'resident')).toEqual({
+      ok: false,
+      reason: 'The worker has marked this job as done. Confirm the completion instead of cancelling.',
+    })
+  })
+
   it('needs the worker to mark done before the resident confirms (A5)', () => {
     expect(applyBookingAction(accepted, 'confirmCompletion', 'resident').ok).toBe(false)
     expect(applyBookingAction(accepted, 'markDone', 'worker')).toEqual({ ok: true, next: done })
@@ -39,7 +46,7 @@ describe('booking life cycle (S5, S6, A5, A6)', () => {
     expect(availableActions(pending, 'worker')).toEqual(['accept', 'decline'])
     expect(availableActions(pending, 'resident')).toEqual(['cancel'])
     expect(availableActions(accepted, 'worker')).toEqual(['markDone'])
-    expect(availableActions(done, 'resident')).toEqual(['cancel', 'confirmCompletion'])
+    expect(availableActions(done, 'resident')).toEqual(['confirmCompletion'])
     expect(availableActions({ status: 'COMPLETED', workerMarkedDone: true }, 'resident')).toEqual([])
   })
 

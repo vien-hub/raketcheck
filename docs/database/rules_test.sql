@@ -39,6 +39,7 @@ UPDATE bookings SET status='ACCEPTED';
 UPDATE bookings SET worker_marked_done=true;
 
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
+DO $$ BEGIN UPDATE bookings SET status='CANCELLED'; RAISE NOTICE 'FAIL: cancel after marked done'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok cancel after marked done blocked: %', SQLERRM; END $$;
 UPDATE bookings SET status='COMPLETED';
 INSERT INTO ratings (booking_id, stars, comment) SELECT booking_id, 5, 'Great' FROM bookings;
 DO $$ BEGIN INSERT INTO ratings (booking_id, stars) SELECT booking_id, 4 FROM bookings; RAISE NOTICE 'FAIL: double rating'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok double rating blocked: %', SQLERRM; END $$;

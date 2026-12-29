@@ -67,7 +67,7 @@ database (`docs/database/triggers.sql` and `rls.sql`, the real gatekeeper).
 | S3, A3 | Only administrators approve or reject; rejection needs remarks; reviewer, date and time are recorded; approved workers are listed as Barangay-Verified |
 | S4 | The directory lists only approved, active workers, ranked by reliability score |
 | S5, A4 | New bookings start `PENDING`; only the worker accepts or declines |
-| A6 | The resident cancels only while `PENDING` or `ACCEPTED` |
+| A6 | The resident cancels only while `PENDING` or `ACCEPTED`, and not once the worker has marked the job as done (then only confirming is possible) |
 | S6, A5 | The worker marks done; the resident confirms (status `COMPLETED`, completed-job count +1); one rating of 1 to 5 stars by the booking owner; reliability score recomputed |
 | S7, A7 | Reports start `OPEN`; the administrator dismisses or confirms the violation, which suspends the related account; the report is then closed |
 | S8, A9 | Only administrators change roles and account status, never their own; only the head administrator grants the administrator role or provisions administrator accounts |
