@@ -69,7 +69,7 @@ database (`docs/database/triggers.sql` and `rls.sql`, the real gatekeeper).
 | S5, A4 | New bookings start `PENDING`; only the worker accepts or declines |
 | A6 | The resident cancels only while `PENDING` or `ACCEPTED` |
 | S6, A5 | The worker marks done; the resident confirms (status `COMPLETED`, completed-job count +1); one rating of 1 to 5 stars by the booking owner; reliability score recomputed |
-| S7, A7 | Reports start `OPEN`; the administrator dismisses or confirms the violation, which suspends the related account; the report is then closed |
+| S7, A7 | Reports start `OPEN`; the administrator dismisses or confirms the violation, which suspends the related account (the owner of a reported profile, or the author of a reported review, never the worker a review is about); the report is then closed |
 | S8, A9 | Only administrators change roles and account status, never their own; only the head administrator grants the administrator role or provisions administrator accounts |
 | S9, A10 | Analytics through `dashboard_stats()`; the audit log is append-only and readable by administrators only |
 

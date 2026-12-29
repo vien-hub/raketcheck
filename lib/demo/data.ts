@@ -118,7 +118,7 @@ export const DEMO_VERIFICATION_QUEUE: VerificationItem[] = [
 
 export const DEMO_REPORTS: ReportItem[] = [
   { reportId: 'p1', targetType: 'PROFILE', targetId: w(5), reason: 'Overcharging or scam: asked for full payment before the job.', status: 'OPEN', reporterName: 'Benjie Castillo', createdAt: days(-1), resolution: null, subject: { id: w(5), name: 'Jun Reyes', accountStatus: 'ACTIVE' }, reviewText: null },
-  { reportId: 'p2', targetType: 'REVIEW', targetId: 'r9', reason: 'Offensive or false review', status: 'DISMISSED', reporterName: 'Nora Pascual', createdAt: days(-8), resolution: 'No violation found.', subject: { id: w(4), name: 'Rodel Bautista', accountStatus: 'ACTIVE' }, reviewText: '3★ Okay lang.' },
+  { reportId: 'p2', targetType: 'REVIEW', targetId: 'r9', reason: 'Offensive or false review', status: 'DISMISSED', reporterName: 'Nora Pascual', createdAt: days(-8), resolution: 'No violation found.', subject: { id: w(20), name: 'Benjie Castillo', accountStatus: 'ACTIVE' }, reviewText: '3★ Okay lang.' },
 ]
 
 export const DEMO_USERS: UserRow[] = [

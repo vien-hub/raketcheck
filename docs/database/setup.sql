@@ -496,12 +496,15 @@ END $$;
 CREATE TRIGGER reports_rules BEFORE INSERT OR UPDATE ON public.reports
   FOR EACH ROW EXECUTE FUNCTION private.reports_rules();
 
--- Who a report is about (the account that "Suspend the related account" acts on).
+-- Who a report is about (the account that "Suspend the related account" acts on): the owner of a reported
+-- profile, or the AUTHOR of a reported review (the resident who booked), never the worker the review is about.
 CREATE OR REPLACE FUNCTION public.report_subject(p_report uuid) RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT CASE r.target_type
            WHEN 'PROFILE' THEN r.target_id
-           ELSE (SELECT ra.worker_id FROM public.ratings ra WHERE ra.rating_id = r.target_id)
+           ELSE (SELECT b.resident_id
+                   FROM public.ratings ra JOIN public.bookings b ON b.booking_id = ra.booking_id
+                  WHERE ra.rating_id = r.target_id)
          END
     FROM public.reports r
    WHERE r.report_id = p_report AND private.is_admin()
