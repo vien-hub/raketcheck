@@ -1,0 +1,33 @@
+# Lint, build, type check and unit tests on every pull request into dev or main.
+# No Supabase keys are given, so the build runs in preview (demo) mode and CI needs no secrets.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # The build generates the PageProps and LayoutProps types that the type check needs.
+      - run: npm run build
+      - run: npx tsc --noEmit
+      - run: npm test
