@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { startTransition, useActionState, useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { fail, IDLE, type ActionState } from '@/lib/data/action-state'
 import { createClient } from '@/lib/supabase/client'
@@ -79,8 +79,22 @@ export function ActionForm({
     }
     return action(prev, form)
   }, IDLE)
+
+  // React 19 empties a form after every <form action> submit, even when the action failed, which wipes
+  // what the person typed. Submitting through onSubmit skips that automatic reset, so a failed save keeps
+  // the fields; the form is cleared only after a successful one.
+  const formRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (state.success) formRef.current?.reset()
+  }, [state])
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter)
+    startTransition(() => formAction(form))
+  }
+
   return (
-    <form action={formAction} className={cn(inline ? 'inline-flex flex-col gap-1' : 'flex flex-col gap-4', className)}>
+    <form ref={formRef} action={formAction} onSubmit={onSubmit} className={cn(inline ? 'inline-flex flex-col gap-1' : 'flex flex-col gap-4', className)}>
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
       <div className={cn('flex flex-wrap items-center gap-3', inline && 'gap-1')}>

@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 // Shared field look for input, select and textarea.
 export const FIELD =
-  "flex h-10 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-xs transition-[color,box-shadow,border-color] " +
+  "flex h-10 w-full min-w-0 rounded-xl border border-input bg-card px-3.5 text-sm text-foreground shadow-soft transition-[color,box-shadow,border-color] hover:border-primary/30 " +
   "placeholder:text-muted-foreground/80 max-lg:h-11 outline-none " +
   "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 " +
   "file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1 file:text-[13px] file:font-semibold file:text-secondary-foreground " +

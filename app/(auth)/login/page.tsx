@@ -17,7 +17,8 @@ const NOTICES: Record<string, string> = {
 }
 
 export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
-  const { notice } = await searchParams
+  const { notice, next: nextParam } = await searchParams
+  const next = typeof nextParam === 'string' ? nextParam : undefined
   const text = typeof notice === 'string' ? NOTICES[notice] : undefined
   return (
     <AuthCard title="Sign in" subtitle="Residents, skilled workers and the Livelihood Desk.">
@@ -36,6 +37,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
             return (
               <form key={role} action={enterDemo}>
                 <input type="hidden" name="role" value={role} />
+                {next && <input type="hidden" name="next" value={next} />}
                 <button className={buttonClass('outline', 'group h-14 w-full justify-start gap-3 px-3 max-lg:h-14')}>
                   <span className="flex size-8 items-center justify-center rounded-md bg-secondary text-secondary-foreground">
                     <Icon aria-hidden="true" />
@@ -48,10 +50,10 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
           })}
         </div>
       ) : (
-        <LoginForm />
+        <LoginForm next={next} />
       )}
       <div className="mt-8 flex flex-wrap justify-between gap-2 border-t pt-6 text-sm">
-        <Link href="/register" className="font-semibold text-primary hover:underline">
+        <Link href={next ? `/register?next=${encodeURIComponent(next)}` : '/register'} className="font-semibold text-primary hover:underline">
           Create an account
         </Link>
         <Link href="/reset-password" className="text-muted-foreground hover:text-foreground hover:underline">

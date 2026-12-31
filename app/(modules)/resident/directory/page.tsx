@@ -4,6 +4,7 @@ import DashboardShell from '@/components/layout/DashboardShell'
 import { TradeIcon } from '@/components/brand/TradeIcon'
 import { Avatar, buttonClass, Card, CouldNotLoad, EmptyState, Input, Select, Stars, VerifiedBadge } from '@/components/ui'
 import { requireRole } from '@/lib/auth/session'
+import { cn } from '@/lib/utils'
 import { searchWorkers } from '@/lib/data/directory'
 import { TRADE_CATEGORIES, TRADE_LABEL } from '@/lib/domain/enums'
 
@@ -15,6 +16,22 @@ export default async function DirectoryPage({ searchParams }: PageProps<'/reside
   const query = { trade: one(sp.trade), subService: one(sp.subService), purok: one(sp.purok) }
   const workers = await searchWorkers(query)
   const filtered = !!(query.trade || query.subService || query.purok)
+  // Quick trade chips keep the other filters and swap only the trade.
+  const tradeHref = (trade: string) => {
+    const params = new URLSearchParams()
+    if (trade) params.set('trade', trade)
+    if (query.subService) params.set('subService', query.subService)
+    if (query.purok) params.set('purok', query.purok)
+    const qs = params.toString()
+    return '/resident/directory' + (qs ? '?' + qs : '')
+  }
+  const chip = (on: boolean) =>
+    cn(
+      'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap transition-all duration-200 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+      on
+        ? 'border-primary bg-primary text-primary-foreground shadow-soft'
+        : 'bg-card text-muted-foreground hover:-translate-y-0.5 hover:border-primary/30 hover:text-foreground'
+    )
 
   return (
     <DashboardShell profile={profile} title="Find a Worker" subtitle="Only Barangay-Verified workers are listed, best rated first.">
@@ -42,6 +59,24 @@ export default async function DirectoryPage({ searchParams }: PageProps<'/reside
         </form>
       </Card>
 
+      <nav aria-label="Filter by trade" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+        <ul className="flex gap-2 py-1 sm:flex-wrap">
+          <li>
+            <Link href={tradeHref('')} aria-current={!query.trade ? 'page' : undefined} className={chip(!query.trade)}>
+              All trades
+            </Link>
+          </li>
+          {TRADE_CATEGORIES.map((t) => (
+            <li key={t}>
+              <Link href={tradeHref(t)} aria-current={query.trade === t ? 'page' : undefined} className={chip(query.trade === t)}>
+                <TradeIcon trade={t} className="size-3.5" />
+                {TRADE_LABEL[t]}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       {!workers ? (
         <CouldNotLoad what="the directory" />
       ) : workers.length === 0 ? (
@@ -56,12 +91,12 @@ export default async function DirectoryPage({ searchParams }: PageProps<'/reside
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {workers.map((w) => (
               <li key={w.workerId}>
-                <Card className="group relative flex h-full flex-col gap-4 transition-[box-shadow,border-color] hover:border-primary/40 hover:shadow-md">
+                <Card className="group relative flex h-full flex-col gap-4 transition-[box-shadow,border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift">
                   <div className="flex items-start gap-3">
-                    <Avatar name={w.fullName} className="size-11 text-sm" />
+                    <Avatar name={w.fullName} className="size-12 text-sm ring-4 ring-secondary" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">
-                        <Link href={`/resident/directory/${w.workerId}`} className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/40">
+                        <Link href={`/resident/directory/${w.workerId}`} className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/40">
                           {w.fullName}
                         </Link>
                       </p>
@@ -87,7 +122,7 @@ export default async function DirectoryPage({ searchParams }: PageProps<'/reside
                         {w.completedJobs} completed jobs
                       </span>
                     </div>
-                    <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition-transform group-hover:translate-x-0.5">
+                    <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-primary group-hover:text-primary-foreground">
                       <ArrowRight className="size-4" />
                     </span>
                   </div>

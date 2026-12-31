@@ -6,7 +6,7 @@ import { DEMO_ROLE_COOKIE, isDemoMode } from '@/lib/demo/mode'
 
 // Runs on every page request (see proxy.ts):
 //  1. refreshes the Supabase session cookie,
-//  2. sends signed-out visitors to /login,
+//  2. sends signed-out visitors to /login, remembering the page in ?next= so login can return there,
 //  3. sends signed-in users to their own module, never another role's,
 //  4. signs out DEACTIVATED and SUSPENDED accounts (A2 Log In).
 // The database (RLS) is still the real gatekeeper; this only guides navigation.
@@ -46,7 +46,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!user) {
-    return isPublicPath(pathname) ? response : redirectTo('/login')
+    return isPublicPath(pathname) ? response : redirectTo('/login', nextParam(request))
   }
 
   const { data: profile } = await supabase
@@ -73,16 +73,22 @@ export async function updateSession(request: NextRequest) {
 function demoSession(request: NextRequest) {
   const { pathname } = request.nextUrl
   const role = request.cookies.get(DEMO_ROLE_COOKIE)?.value
-  const go = (path: string) => {
+  const go = (path: string, search = '') => {
     const url = request.nextUrl.clone()
     url.pathname = path
-    url.search = ''
+    url.search = search
     return NextResponse.redirect(url)
   }
-  if (!isRole(role)) return isPublicPath(pathname) ? NextResponse.next() : go('/login')
+  if (!isRole(role)) return isPublicPath(pathname) ? NextResponse.next() : go('/login', nextParam(request))
   const home = ROLE_HOME[role]
   if (pathname === '/login' || pathname === '/register') return go(home)
   const moduleRole = roleForPath(pathname)
   if (moduleRole && moduleRole !== role) return go(home)
   return NextResponse.next()
+}
+
+/** "?next=/resident/directory?trade=..." for the page a signed-out visitor asked for (checked again by safeNext). */
+function nextParam(request: NextRequest): string {
+  const { pathname, search } = request.nextUrl
+  return '?next=' + encodeURIComponent(pathname + search)
 }

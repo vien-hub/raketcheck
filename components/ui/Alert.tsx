@@ -19,7 +19,7 @@ export function Alert({
 }: Omit<React.ComponentProps<'div'>, 'title'> & { tone?: keyof typeof TONES; title?: React.ReactNode }) {
   const { box, icon: Icon } = TONES[tone]
   return (
-    <div className={cn('flex gap-3 rounded-lg border px-3.5 py-3 text-sm', box, className)} {...props}>
+    <div className={cn('flex gap-3 rounded-xl border px-4 py-3 text-sm', box, className)} {...props}>
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         {title && <p className="font-semibold">{title}</p>}
