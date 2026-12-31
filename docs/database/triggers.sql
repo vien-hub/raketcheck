@@ -220,8 +220,9 @@ BEGIN
 
   IF OLD.status = 'PENDING' AND NEW.status IN ('ACCEPTED', 'DECLINED') AND v_uid = OLD.worker_id AND NOT NEW.worker_marked_done THEN
     NULL;
+  -- A6 cancel: only before the worker marks the job as done (same rule as applyBookingAction in lib/domain/booking.ts)
   ELSIF OLD.status IN ('PENDING', 'ACCEPTED') AND NEW.status = 'CANCELLED' AND v_uid = OLD.resident_id
-        AND NEW.worker_marked_done = OLD.worker_marked_done THEN
+        AND NOT OLD.worker_marked_done AND NOT NEW.worker_marked_done THEN
     NULL;
   ELSIF OLD.status = 'ACCEPTED' AND NEW.status = 'ACCEPTED' AND NOT OLD.worker_marked_done AND NEW.worker_marked_done
         AND v_uid = OLD.worker_id THEN
