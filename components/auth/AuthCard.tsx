@@ -19,7 +19,7 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black,transparent_80%)] bg-[size:7rem_100%]" />
         </div>
         <Link href="/" className="relative w-fit rounded-lg text-lg outline-none focus-visible:ring-[3px] focus-visible:ring-white/50">
-          <Brand size={36} />
+          <Brand className="text-[1.75rem]" tagline="always" />
         </Link>
         <div className="relative mt-auto max-w-md">
           <h2 className="text-[2.5rem] leading-[1.05] font-medium tracking-[-0.03em]">
@@ -44,7 +44,7 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
       <main className="bg-glow flex flex-col px-5 py-6 sm:px-10">
         <div className="flex items-center justify-between">
           <Link href="/" className="rounded-lg text-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 lg:invisible">
-            <Brand />
+            <Brand className="text-2xl" tagline="always" />
           </Link>
           <ThemeToggle />
         </div>
