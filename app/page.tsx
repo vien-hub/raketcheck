@@ -120,7 +120,7 @@ export default function HomePage() {
           <header className="relative z-10">
             <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">
               <Link href="/" className="rounded-lg text-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40">
-                <Brand />
+                <Brand className="sm:text-2xl" tagline="sm" />
               </Link>
               <nav className="flex items-center gap-1 sm:gap-2">
                 <a href="#how-it-works" className={buttonClass('ghost', 'hidden md:inline-flex')}>
@@ -380,7 +380,7 @@ export default function HomePage() {
       <footer className="border-t">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-5 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:px-8">
           <div className="flex flex-col gap-2">
-            <Brand className="text-foreground" size={24} />
+            <Brand className="text-2xl" tagline="always" />
             <p>Community-verified skilled workers directory for barangay livelihood.</p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
