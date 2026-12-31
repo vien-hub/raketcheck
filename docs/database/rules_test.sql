@@ -29,6 +29,7 @@ SELECT verification_status, reviewed_by IS NOT NULL AS reviewed FROM skilled_wor
 -- resident books
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 SELECT full_name, reliability_score FROM worker_directory;
+DO $$ BEGIN INSERT INTO bookings (resident_id, worker_id, service_description, preferred_schedule) VALUES (auth.uid(), '00000000-0000-0000-0000-00000000000c', 'Yesterday job', now() - interval '1 day'); RAISE NOTICE 'FAIL: past schedule accepted'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok past schedule blocked: %', SQLERRM; END $$;
 INSERT INTO bookings (resident_id, worker_id, service_description, preferred_schedule) VALUES (auth.uid(), '00000000-0000-0000-0000-00000000000c', 'Leaking sink pipe', now() + interval '1 day');
 DO $$ BEGIN UPDATE bookings SET status='ACCEPTED'; RAISE NOTICE 'FAIL: resident accepted'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok resident cannot accept: %', SQLERRM; END $$;
 

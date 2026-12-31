@@ -195,6 +195,11 @@ BEGIN
     IF NEW.status <> 'PENDING' OR NEW.worker_marked_done THEN
       RAISE EXCEPTION 'invalid status: a new booking starts as PENDING' USING ERRCODE = 'P0001';
     END IF;
+    -- S5 step 3 / A4 "date is ahead" (same rule as isFutureSchedule in lib/domain/booking.ts). Checked only on
+    -- insert, so a booking whose date has passed can still be accepted, marked done and completed.
+    IF NEW.preferred_schedule < now() THEN
+      RAISE EXCEPTION 'invalid schedule: the preferred date and time must be in the future' USING ERRCODE = 'P0001';
+    END IF;
     IF NOT EXISTS (SELECT 1 FROM public.worker_directory d WHERE d.worker_id = NEW.worker_id) THEN
       RAISE EXCEPTION 'not bookable: the worker is not Barangay-Verified or not active' USING ERRCODE = 'P0001';
     END IF;
