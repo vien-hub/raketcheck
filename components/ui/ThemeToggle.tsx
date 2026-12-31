@@ -17,7 +17,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         } catch {}
       }}
       className={cn(
-        'inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40',
+        'inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
         className
       )}
     >

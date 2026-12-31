@@ -111,8 +111,8 @@ export function HowItWorksDemo() {
               tabIndex={on ? 0 : -1}
               onClick={() => setStep(i)}
               className={cn(
-                'group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
-                on ? 'border-foreground bg-card shadow-lift' : 'border-transparent hover:bg-card/70'
+                'group relative overflow-hidden rounded-xl border p-5 text-left transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                on ? 'border-foreground bg-card' : 'border-transparent hover:bg-muted'
               )}
             >
               <div className="flex items-center gap-4">
@@ -124,7 +124,7 @@ export function HowItWorksDemo() {
                 >
                   {i + 1}
                 </span>
-                <span className={cn('text-xl font-medium transition-colors', on ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground')}>
+                <span className={cn('text-lg font-semibold transition-colors', on ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground')}>
                   {s.title}
                 </span>
               </div>
@@ -141,12 +141,11 @@ export function HowItWorksDemo() {
 
       {/* Live example */}
       <div className="relative">
-        <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_35%,transparent),transparent)] opacity-60 blur-2xl" />
         <div
           role="tabpanel"
           id={`${id}-panel`}
           aria-labelledby={`${id}-tab-${step}`}
-          className="overflow-hidden rounded-[2rem] border bg-card shadow-float"
+          className="overflow-hidden rounded-xl border bg-card shadow-soft"
         >
           <div className="flex items-center justify-between border-b px-5 py-3.5">
             <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -158,7 +157,7 @@ export function HowItWorksDemo() {
             <button
               type="button"
               onClick={reset}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               <RotateCcw className="size-3" aria-hidden="true" />
               Restart
@@ -168,7 +167,7 @@ export function HowItWorksDemo() {
           <div key={step} className="min-h-[25rem] animate-fade-up p-5 sm:p-6">
             {step === 0 && (
               <div className="flex flex-col gap-4">
-                <div className="flex h-11 items-center gap-2 rounded-full border bg-background px-4 text-sm text-muted-foreground">
+                <div className="flex h-11 items-center gap-2 rounded-lg border bg-background px-4 text-sm text-muted-foreground">
                   <Search className="size-4" aria-hidden="true" />
                   Workers near you
                 </div>
@@ -180,8 +179,8 @@ export function HowItWorksDemo() {
                       aria-pressed={t === trade}
                       onClick={() => setTrade(t)}
                       className={cn(
-                        'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
-                        t === trade ? 'border-foreground bg-foreground text-background' : 'text-muted-foreground hover:border-foreground/40 hover:text-foreground'
+                        'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        t === trade ? 'border-ink bg-ink text-ink-foreground' : 'text-muted-foreground hover:border-foreground/40 hover:text-foreground'
                       )}
                     >
                       <TradeIcon trade={t} className="size-3.5" />
@@ -195,7 +194,7 @@ export function HowItWorksDemo() {
                       <button
                         type="button"
                         onClick={() => pick(w)}
-                        className="group flex w-full items-center gap-3 rounded-2xl border bg-background p-3 text-left transition-all outline-none hover:border-foreground/40 hover:shadow-soft focus-visible:ring-2 focus-visible:ring-ring/40"
+                        className="group flex w-full items-center gap-3 rounded-xl border bg-background p-3 text-left transition-all outline-none hover:border-foreground/40 hover:shadow-soft focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Avatar name={w.name} className="size-10" />
                         <span className="min-w-0 flex-1">
@@ -228,7 +227,7 @@ export function HowItWorksDemo() {
                 <WorkerHeader worker={worker} status={request === 'draft' ? null : request === 'pending' ? 'PENDING' : 'ACCEPTED'} />
                 <div>
                   <p className="mb-1.5 text-[13px] font-medium">What needs to be done?</p>
-                  <p className="rounded-2xl bg-muted px-4 py-3 text-sm">{worker.job}</p>
+                  <p className="rounded-xl bg-muted px-4 py-3 text-sm">{worker.job}</p>
                 </div>
                 <div>
                   <p className="mb-1.5 text-[13px] font-medium">When?</p>
@@ -241,8 +240,8 @@ export function HowItWorksDemo() {
                         disabled={request !== 'draft'}
                         onClick={() => setSlot(s)}
                         className={cn(
-                          'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60',
-                          s === slot ? 'border-foreground bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
+                          'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60',
+                          s === slot ? 'border-ink bg-ink text-ink-foreground' : 'text-muted-foreground hover:text-foreground'
                         )}
                       >
                         <CalendarClock className="size-3.5" aria-hidden="true" />
@@ -256,28 +255,28 @@ export function HowItWorksDemo() {
                     <button
                       type="button"
                       onClick={() => setRequest('pending')}
-                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background transition-transform outline-none hover:scale-[1.01] focus-visible:ring-[3px] focus-visible:ring-ring/40 active:scale-[0.99]"
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand-hover outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Send className="size-4" aria-hidden="true" />
                       Send booking request
                     </button>
                   )}
                   {request === 'pending' && (
-                    <p className="flex h-11 items-center justify-center gap-2 rounded-full border text-sm text-muted-foreground">
+                    <p className="flex h-11 items-center justify-center gap-2 rounded-lg border text-sm text-muted-foreground">
                       <span className="size-2 animate-pulse rounded-full bg-warning" aria-hidden="true" />
                       Waiting for {worker.name.split(' ')[0]} to accept…
                     </p>
                   )}
                   {request === 'accepted' && (
                     <div className="flex flex-col gap-2">
-                      <p className="flex items-center gap-2 rounded-2xl bg-success-soft px-4 py-3 text-sm text-success">
+                      <p className="flex items-center gap-2 rounded-xl border border-success-line bg-success-soft px-4 py-3 text-sm text-success">
                         <Check className="size-4" aria-hidden="true" />
                         Accepted for {slot}.
                       </p>
                       <button
                         type="button"
                         onClick={() => go(2)}
-                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand text-sm font-semibold text-brand-foreground transition-transform outline-none hover:scale-[1.01] focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand-hover outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         Job done? Confirm and rate
                         <ArrowRight className="size-4" aria-hidden="true" />
@@ -292,20 +291,20 @@ export function HowItWorksDemo() {
               <div className="flex flex-col gap-5">
                 <WorkerHeader worker={worker} status={confirmed ? 'COMPLETED' : 'ACCEPTED'} />
                 {!confirmed ? (
-                  <div className="flex flex-col gap-3 rounded-2xl border border-dashed p-5 text-center">
+                  <div className="flex flex-col gap-3 rounded-xl border border-dashed p-5 text-center">
                     <p className="font-medium">{worker.name.split(' ')[0]} marked the job as done.</p>
                     <p className="text-sm text-muted-foreground">Check the work, then confirm it below.</p>
                     <button
                       type="button"
                       onClick={() => setConfirmed(true)}
-                      className="mx-auto mt-1 inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background outline-none hover:scale-[1.02] focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                      className="mx-auto mt-1 inline-flex h-11 items-center gap-2 rounded-lg bg-brand px-6 text-sm font-semibold text-brand-foreground hover:bg-brand-hover outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Check className="size-4" aria-hidden="true" />
                       Confirm job completed
                     </button>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center gap-3 rounded-2xl bg-muted/60 p-6 text-center">
+                  <div className="flex flex-col items-center gap-3 rounded-xl bg-muted p-6 text-center">
                     <p className="font-medium">How did {worker.name.split(' ')[0]} do?</p>
                     <div role="radiogroup" aria-label="Rating" className="flex gap-1" onMouseLeave={() => setHover(0)}>
                       {[1, 2, 3, 4, 5].map((n) => {
@@ -321,7 +320,7 @@ export function HowItWorksDemo() {
                             onFocus={() => setHover(n)}
                             onBlur={() => setHover(0)}
                             onClick={() => setRating(n)}
-                            className="rounded-full p-1 outline-none transition-transform hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring/40"
+                            className="rounded-full p-1 outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <Star className={cn('size-8 transition-colors', lit ? 'fill-foreground text-foreground' : 'text-input')} aria-hidden="true" />
                           </button>
