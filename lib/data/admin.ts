@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import type { AccountStatus, DocumentType, ReportStatus, ReportTarget, Role, TradeCategory } from '@/lib/domain/enums'
 import type { Json } from '@/types/database.types'
 import { isDemoMode } from '@/lib/demo/mode'
+import { reportSubjectId } from '@/lib/domain/reports'
 import { DEMO_AUDIT, DEMO_REPORTS, DEMO_STATS, DEMO_USERS, DEMO_VERIFICATION_QUEUE } from '@/lib/demo/data'
 
 // Reads for the Barangay Administrator (Livelihood Desk). RLS lets only administrators see these rows.
@@ -74,7 +75,7 @@ export type ReportItem = {
   reporterName: string
   createdAt: string
   resolution: string | null
-  /** The worker profile reported, or the worker whose review was reported. */
+  /** The owner of the reported profile, or the author of the reported review (same rule as report_subject). */
   subject: { id: string; name: string; accountStatus: AccountStatus } | null
   reviewText: string | null
 }
@@ -93,12 +94,20 @@ export async function getReports(status: ReportStatus | 'ALL' = 'OPEN'): Promise
 
   const reviewIds = reports.filter((r) => r.target_type === 'REVIEW').map((r) => r.target_id)
   const { data: reviews } = reviewIds.length
-    ? await supabase.from('ratings').select('rating_id, worker_id, stars, comment').in('rating_id', reviewIds)
-    : { data: [] as { rating_id: string; worker_id: string; stars: number; comment: string }[] }
+    ? await supabase.from('ratings').select('rating_id, booking_id, stars, comment').in('rating_id', reviewIds)
+    : { data: [] as { rating_id: string; booking_id: string; stars: number; comment: string }[] }
   const reviewById = new Map((reviews ?? []).map((r) => [r.rating_id, r]))
+  // A review's author is the resident of its booking.
+  const bookingIds = (reviews ?? []).map((r) => r.booking_id)
+  const { data: bookings } = bookingIds.length
+    ? await supabase.from('bookings').select('booking_id, resident_id').in('booking_id', bookingIds)
+    : { data: [] as { booking_id: string; resident_id: string }[] }
+  const authorByBooking = new Map((bookings ?? []).map((b) => [b.booking_id, b.resident_id]))
 
-  const subjectId = (r: (typeof reports)[number]) =>
-    r.target_type === 'PROFILE' ? r.target_id : reviewById.get(r.target_id)?.worker_id
+  const subjectId = (r: (typeof reports)[number]) => {
+    const review = reviewById.get(r.target_id)
+    return reportSubjectId(r.target_type, r.target_id, review && authorByBooking.get(review.booking_id))
+  }
   const peopleIds = [...new Set(reports.flatMap((r) => [r.reporter_id, subjectId(r)]).filter((x): x is string => !!x))]
   const { data: people } = peopleIds.length
     ? await supabase.from('profiles').select('user_id, full_name, account_status').in('user_id', peopleIds)

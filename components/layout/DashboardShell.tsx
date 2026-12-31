@@ -30,7 +30,7 @@ export default function DashboardShell({
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
         <div className="flex h-18 items-center justify-between px-5">
-          <Brand />
+          <Brand className="text-[1.375rem]" tagline="always" />
           <ThemeToggle />
         </div>
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-3">
@@ -48,7 +48,7 @@ export default function DashboardShell({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Phone and tablet top bar */}
         <header className="glass sticky top-0 z-30 flex h-14 items-center gap-2 border-b px-4 lg:hidden">
-          <Brand className="text-[15px]" size={28} />
+          <Brand />
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
             <UserMenu name={profile.fullName} roleLabel={roleLabel} compact />

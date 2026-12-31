@@ -9,7 +9,8 @@ import type { BookingStatus } from './enums'
 //      |--worker declines--> DECLINED                                     '--resident confirms--> COMPLETED
 //      '--resident cancels--> CANCELLED <--resident cancels--'
 //
-// DECLINED, CANCELLED and COMPLETED are final.
+// DECLINED, CANCELLED and COMPLETED are final. Once the worker has marked the job as done, the resident can only
+// confirm it, not cancel it, so a finished job cannot be wiped out (A5, A6).
 
 export type BookingAction = 'accept' | 'decline' | 'cancel' | 'markDone' | 'confirmCompletion'
 export type Actor = 'resident' | 'worker'
@@ -49,7 +50,10 @@ export function applyBookingAction(current: BookingSnapshot, action: BookingActi
       return { ok: true, next: { status: action === 'accept' ? 'ACCEPTED' : 'DECLINED', workerMarkedDone: false } }
 
     case 'cancel':
-      // A6: "Status is Pending or Accepted?" (final states were rejected above)
+      // A6: "Status is Pending or Accepted?" (final states were rejected above), and not after the worker marked done.
+      if (current.workerMarkedDone) {
+        return { ok: false, reason: 'The worker has marked this job as done. Confirm the completion instead of cancelling.' }
+      }
       return { ok: true, next: { status: 'CANCELLED', workerMarkedDone: current.workerMarkedDone } }
 
     case 'markDone':
@@ -78,4 +82,10 @@ export function canRate(input: {
   alreadyRated: boolean
 }): boolean {
   return input.isOwner && input.status === 'COMPLETED' && !input.alreadyRated
+}
+
+// S5 step 3 / A4 "Check worker is verified and date is ahead": a new booking needs a preferred schedule that is
+// not in the past. The database checks the same on insert (bookings_status_flow, "invalid schedule").
+export function isFutureSchedule(schedule: Date, now: Date = new Date()): boolean {
+  return !Number.isNaN(schedule.getTime()) && schedule.getTime() >= now.getTime()
 }

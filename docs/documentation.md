@@ -62,20 +62,20 @@ database (`docs/database/triggers.sql` and `rls.sql`, the real gatekeeper).
 | Diagram | Rule |
 | --- | --- |
 | A1 | Self-registration only as Resident or Skilled Worker; a database trigger creates the profile in the same step as the Auth user; email confirmation before login |
-| S1, A2 | Suspended or deactivated accounts cannot sign in; each role only reaches its own module |
+| S1, A2 | Suspended or deactivated accounts cannot sign in, and the proxy re-checks the account on every request; each role only reaches its own module; sign-in attempts are limited by Supabase Auth's built-in rate limit (no extra account lockout) |
 | S2, A3 | Trade category first; data privacy notice and consent; JPG, PNG or PDF up to 5 MB; files in a private bucket; status `PENDING` once both documents are in |
-| S3, A3 | Only administrators approve or reject; rejection needs remarks; reviewer, date and time are recorded; approved workers are listed as Barangay-Verified |
-| S4 | The directory lists only approved, active workers, ranked by reliability score |
+| S3, A3 | Only administrators approve or reject; rejection needs remarks; reviewer, date and time are recorded; approved workers are listed as Barangay-Verified; the documents open through signed links that expire after 10 minutes |
+| S4 | The directory lists only approved, active workers, ranked by reliability score, then completed jobs |
 | S5, A4 | New bookings start `PENDING`; only the worker accepts or declines |
-| A6 | The resident cancels only while `PENDING` or `ACCEPTED` |
+| A6 | The resident cancels only while `PENDING` or `ACCEPTED`, and not once the worker has marked the job as done (then only confirming is possible) |
 | S6, A5 | The worker marks done; the resident confirms (status `COMPLETED`, completed-job count +1); one rating of 1 to 5 stars by the booking owner; reliability score recomputed |
-| S7, A7 | Reports start `OPEN`; the administrator dismisses or confirms the violation, which suspends the related account; the report is then closed |
+| S7, A7 | Reports start `OPEN`; the administrator dismisses or confirms the violation, which suspends the related account (the owner of a reported profile, or the author of a reported review, never the worker a review is about); the report is then closed |
 | S8, A9 | Only administrators change roles and account status, never their own; only the head administrator grants the administrator role or provisions administrator accounts |
-| S9, A10 | Analytics through `dashboard_stats()`; the audit log is append-only and readable by administrators only |
+| S9, A10 | Analytics through `dashboard_stats()`; the audit log is append-only and readable by administrators only, and its page shows the latest 200 entries |
 
 **Reliability score.** A Bayesian average: the worker's stars plus 3 neutral ratings of 3 stars, so a single
 5-star review gives 3.50, and many good reviews outrank it. Same formula in `lib/domain/rating.ts` and
-`private.recompute_reliability()`.
+`private.recompute_reliability()`. A worker with no ratings yet shows 0, so rated workers rank first.
 
 ## 6. Onboarding
 

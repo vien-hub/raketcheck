@@ -195,6 +195,11 @@ BEGIN
     IF NEW.status <> 'PENDING' OR NEW.worker_marked_done THEN
       RAISE EXCEPTION 'invalid status: a new booking starts as PENDING' USING ERRCODE = 'P0001';
     END IF;
+    -- S5 step 3 / A4 "date is ahead" (same rule as isFutureSchedule in lib/domain/booking.ts). Checked only on
+    -- insert, so a booking whose date has passed can still be accepted, marked done and completed.
+    IF NEW.preferred_schedule < now() THEN
+      RAISE EXCEPTION 'invalid schedule: the preferred date and time must be in the future' USING ERRCODE = 'P0001';
+    END IF;
     IF NOT EXISTS (SELECT 1 FROM public.worker_directory d WHERE d.worker_id = NEW.worker_id) THEN
       RAISE EXCEPTION 'not bookable: the worker is not Barangay-Verified or not active' USING ERRCODE = 'P0001';
     END IF;
@@ -215,8 +220,9 @@ BEGIN
 
   IF OLD.status = 'PENDING' AND NEW.status IN ('ACCEPTED', 'DECLINED') AND v_uid = OLD.worker_id AND NOT NEW.worker_marked_done THEN
     NULL;
+  -- A6 cancel: only before the worker marks the job as done (same rule as applyBookingAction in lib/domain/booking.ts)
   ELSIF OLD.status IN ('PENDING', 'ACCEPTED') AND NEW.status = 'CANCELLED' AND v_uid = OLD.resident_id
-        AND NEW.worker_marked_done = OLD.worker_marked_done THEN
+        AND NOT OLD.worker_marked_done AND NOT NEW.worker_marked_done THEN
     NULL;
   ELSIF OLD.status = 'ACCEPTED' AND NEW.status = 'ACCEPTED' AND NOT OLD.worker_marked_done AND NEW.worker_marked_done
         AND v_uid = OLD.worker_id THEN
@@ -319,12 +325,15 @@ END $$;
 CREATE TRIGGER reports_rules BEFORE INSERT OR UPDATE ON public.reports
   FOR EACH ROW EXECUTE FUNCTION private.reports_rules();
 
--- Who a report is about (the account that "Suspend the related account" acts on).
+-- Who a report is about (the account that "Suspend the related account" acts on): the owner of a reported
+-- profile, or the AUTHOR of a reported review (the resident who booked), never the worker the review is about.
 CREATE OR REPLACE FUNCTION public.report_subject(p_report uuid) RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT CASE r.target_type
            WHEN 'PROFILE' THEN r.target_id
-           ELSE (SELECT ra.worker_id FROM public.ratings ra WHERE ra.rating_id = r.target_id)
+           ELSE (SELECT b.resident_id
+                   FROM public.ratings ra JOIN public.bookings b ON b.booking_id = ra.booking_id
+                  WHERE ra.rating_id = r.target_id)
          END
     FROM public.reports r
    WHERE r.report_id = p_report AND private.is_admin()

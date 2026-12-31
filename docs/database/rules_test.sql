@@ -29,6 +29,7 @@ SELECT verification_status, reviewed_by IS NOT NULL AS reviewed FROM skilled_wor
 -- resident books
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 SELECT full_name, reliability_score FROM worker_directory;
+DO $$ BEGIN INSERT INTO bookings (resident_id, worker_id, service_description, preferred_schedule) VALUES (auth.uid(), '00000000-0000-0000-0000-00000000000c', 'Yesterday job', now() - interval '1 day'); RAISE NOTICE 'FAIL: past schedule accepted'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok past schedule blocked: %', SQLERRM; END $$;
 INSERT INTO bookings (resident_id, worker_id, service_description, preferred_schedule) VALUES (auth.uid(), '00000000-0000-0000-0000-00000000000c', 'Leaking sink pipe', now() + interval '1 day');
 DO $$ BEGIN UPDATE bookings SET status='ACCEPTED'; RAISE NOTICE 'FAIL: resident accepted'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok resident cannot accept: %', SQLERRM; END $$;
 
@@ -38,6 +39,7 @@ UPDATE bookings SET status='ACCEPTED';
 UPDATE bookings SET worker_marked_done=true;
 
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
+DO $$ BEGIN UPDATE bookings SET status='CANCELLED'; RAISE NOTICE 'FAIL: cancel after marked done'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok cancel after marked done blocked: %', SQLERRM; END $$;
 UPDATE bookings SET status='COMPLETED';
 INSERT INTO ratings (booking_id, stars, comment) SELECT booking_id, 5, 'Great' FROM bookings;
 DO $$ BEGIN INSERT INTO ratings (booking_id, stars) SELECT booking_id, 4 FROM bookings; RAISE NOTICE 'FAIL: double rating'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok double rating blocked: %', SQLERRM; END $$;
@@ -49,11 +51,16 @@ INSERT INTO reports (reporter_id, target_type, target_id, reason) SELECT auth.ui
 
 -- admin suspends via report
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
-SELECT report_subject(report_id) = '00000000-0000-0000-0000-00000000000c' AS subject_ok FROM reports;
+-- a reported review's subject is its author (resident b), not the reviewed worker (c)
+SELECT report_subject(report_id) = '00000000-0000-0000-0000-00000000000b' AS subject_is_review_author FROM reports;
 UPDATE profiles SET account_status='SUSPENDED' WHERE user_id=(SELECT report_subject(report_id) FROM reports);
 UPDATE reports SET status='RESOLVED', resolution='confirmed';
 SELECT status, resolved_by IS NOT NULL AS by FROM reports;
+SELECT account_status AS review_author_status, (SELECT account_status FROM profiles WHERE user_id='00000000-0000-0000-0000-00000000000c') AS reviewed_worker_status FROM profiles WHERE user_id='00000000-0000-0000-0000-00000000000b';
+-- a suspended worker leaves the directory (then resident b is reactivated for the checks below)
+UPDATE profiles SET account_status='SUSPENDED' WHERE user_id='00000000-0000-0000-0000-00000000000c';
 SELECT count(*) AS directory_after_suspend FROM worker_directory;
+UPDATE profiles SET account_status='ACTIVE' WHERE user_id='00000000-0000-0000-0000-00000000000b';
 SELECT dashboard_stats();
 SELECT action FROM audit_logs ORDER BY log_id;
 DO $$ BEGIN DELETE FROM audit_logs; RAISE NOTICE 'checked delete'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok audit delete blocked: %', SQLERRM; END $$;

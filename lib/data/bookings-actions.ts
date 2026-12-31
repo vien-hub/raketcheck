@@ -4,7 +4,7 @@ import { DEMO_NOTICE, isDemoMode } from '@/lib/demo/mode'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentProfile } from '@/lib/auth/session'
-import { applyBookingAction, canRate, type BookingAction } from '@/lib/domain/booking'
+import { applyBookingAction, canRate, isFutureSchedule, type BookingAction } from '@/lib/domain/booking'
 import { isValidStars, MAX_COMMENT_LENGTH } from '@/lib/domain/rating'
 import { done, fail, type ActionState } from './action-state'
 import { friendlyDbError } from './db-errors'
@@ -22,7 +22,7 @@ export async function sendBookingRequest(_prev: ActionState, form: FormData): Pr
 
   if (description.length < 5 || description.length > 1000) return fail('Describe the job in 5 to 1000 characters.')
   if (!scheduleRaw || Number.isNaN(schedule.getTime())) return fail('Choose a preferred date and time.')
-  if (schedule.getTime() < Date.now()) return fail('Choose a date and time in the future.')
+  if (!isFutureSchedule(schedule)) return fail('Choose a date and time in the future.')
 
   const supabase = await createClient()
   const { error } = await supabase.from('bookings').insert({

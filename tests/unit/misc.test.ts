@@ -14,6 +14,12 @@ describe('directory query', () => {
 describe('database errors', () => {
   it('maps trigger prefixes and hides unknown errors', () => {
     expect(friendlyDbError({ code: 'P0001', message: 'booking locked: COMPLETED is final' })).toBe('This booking is already closed.')
+    expect(friendlyDbError({ code: 'P0001', message: 'invalid schedule: the preferred date and time must be in the future' })).toBe(
+      'Choose a date and time in the future.',
+    )
+    expect(friendlyDbError({ code: 'P0001', message: 'invalid status: a new booking starts as PENDING' })).toBe(
+      'That change is not allowed for this record. Reload the page.',
+    )
     expect(friendlyDbError({ code: 'P0001', message: 'not allowed: only an administrator resolves reports' })).toBe(
       'Only an administrator resolves reports.'
     )
