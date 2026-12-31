@@ -26,7 +26,7 @@ import { TRADE_CATEGORIES, TRADE_LABEL } from '@/lib/domain/enums'
 /*
   ─── HERO PHOTO ──────────────────────────────────────────────────────────────────────────────────────
   Put a wide photo at public/hero.jpg (for example local workers on the job, 2400px wide or more) and the
-  hero shows it in greyscale behind a dark overlay. Without it, the hero falls back to a plain black backdrop.
+  hero shows it in greyscale behind an overlay that matches the theme. Without it, the hero has a plain backdrop.
   ──────────────────────────────────────────────────────────────────────────────────────────────────────
 */
 const HERO_SRC = '/hero.jpg'
@@ -101,19 +101,19 @@ export default function HomePage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <main className="flex-1">
-        {/* Hero: always dark (data-theme="dark" applies the dark tokens to this section only) */}
-        <section data-theme="dark" className="relative isolate flex min-h-[92svh] flex-col overflow-hidden bg-[#050505] text-foreground">
+        {/* Hero: follows the light or dark theme like the rest of the page */}
+        <section className="relative isolate flex min-h-[92svh] flex-col overflow-hidden bg-background text-foreground dark:bg-[#050505]">
           <div aria-hidden="true" className="absolute inset-0 -z-10">
             {hasHeroPhoto ? (
               <Image src={HERO_SRC} alt="" fill priority sizes="100vw" className="object-cover grayscale" />
             ) : (
               <>
-                <div className="absolute inset-0 bg-[radial-gradient(70rem_40rem_at_85%_10%,rgba(255,255,255,0.10),transparent_60%)]" />
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black,transparent_85%)] bg-[size:9rem_100%]" />
+                <div className="absolute inset-0 bg-[radial-gradient(70rem_40rem_at_85%_10%,rgba(0,0,0,0.06),transparent_60%)] dark:bg-[radial-gradient(70rem_40rem_at_85%_10%,rgba(255,255,255,0.10),transparent_60%)]" />
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.06)_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black,transparent_85%)] bg-[size:9rem_100%]" />
               </>
             )}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/20" />
-            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/70 to-background/30 dark:from-black/85 dark:via-black/55 dark:to-black/20" />
+            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background/70 to-transparent dark:from-black/70" />
           </div>
           <Spotlight className="-z-10" />
 
@@ -142,16 +142,16 @@ export default function HomePage() {
 
           <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pt-6 pb-16 sm:px-8 sm:pb-24">
             <div className="max-w-3xl animate-fade-up">
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] text-white/80 backdrop-blur-md">
+              <p className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-foreground/5 px-3.5 py-1.5 text-[13px] text-foreground/80 backdrop-blur-md">
                 <span className="size-1.5 rounded-full bg-brand shadow-[0_0_10px_var(--brand)]" aria-hidden="true" />
                 May sira sa bahay? May RaketCheck.
               </p>
               <h1 className="mt-6 text-[2.75rem] leading-[1.02] font-medium tracking-[-0.035em] text-balance sm:text-7xl">
                 Skilled hands<span className="text-brand">.</span>
                 <br />
-                <span className="text-white/60">Verified by your barangay.</span>
+                <span className="text-foreground/65 dark:text-foreground/60">Verified by your barangay.</span>
               </h1>
-              <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-white/70 sm:text-lg">
+              <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-foreground/70 sm:text-lg">
                 Find a plumber, electrician, carpenter and more in your purok. Every worker is checked by the Livelihood Desk and
                 rated by neighbors after real jobs.
               </p>
@@ -165,23 +165,23 @@ export default function HomePage() {
                   Create a free account
                   <ArrowRight aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
                 </Link>
-                <Link href="/login" className={buttonClass('ghost', 'bg-white/12 px-7 text-white backdrop-blur-md hover:bg-white/20 hover:text-white', 'lg')}>
+                <Link href="/login" className={buttonClass('ghost', 'bg-foreground/8 px-7 text-foreground backdrop-blur-md hover:bg-foreground/14 hover:text-foreground dark:bg-foreground/12 dark:hover:bg-foreground/20', 'lg')}>
                   Sign in
                 </Link>
               </div>
 
-              <p className="mt-8 text-sm text-white/60">
+              <p className="mt-8 text-sm text-foreground/65 dark:text-foreground/60">
                 Offering a service?{' '}
-                <Link href="/register?role=SKILLED_WORKER" className="group inline-flex items-center gap-1 font-medium text-white underline-offset-4 hover:underline">
+                <Link href="/register?role=SKILLED_WORKER" className="group inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 hover:underline">
                   Join as a worker, it’s free
                   <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </p>
             </div>
-            <ul className="mt-14 flex flex-wrap gap-x-8 gap-y-3 text-sm text-white/60">
+            <ul className="mt-14 flex flex-wrap gap-x-8 gap-y-3 text-sm text-foreground/65 dark:text-foreground/60">
               {TRUST.map(({ icon: Icon, text }) => (
                 <li key={text} className="inline-flex items-center gap-2">
-                  <Icon className="size-4 text-white/80" aria-hidden="true" />
+                  <Icon className="size-4 text-foreground/80" aria-hidden="true" />
                   {text}
                 </li>
               ))}

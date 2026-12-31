@@ -43,7 +43,8 @@ export function Spotlight({ className }: { className?: string }) {
       aria-hidden="true"
       className={cn(
         'pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500',
-        'bg-[radial-gradient(36rem_circle_at_var(--x)_var(--y),rgba(198,241,53,0.13),rgba(255,255,255,0.05)_40%,transparent_70%)]',
+        'bg-[radial-gradient(36rem_circle_at_var(--x)_var(--y),rgba(198,241,53,0.35),rgba(198,241,53,0.1)_40%,transparent_70%)]',
+        'dark:bg-[radial-gradient(36rem_circle_at_var(--x)_var(--y),rgba(198,241,53,0.13),rgba(255,255,255,0.05)_40%,transparent_70%)]',
         className
       )}
     />

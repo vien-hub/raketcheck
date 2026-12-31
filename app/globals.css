@@ -12,7 +12,7 @@
   -soft background) on status badges. `highlight` is a neutral tag tint.
   `brand` is the one accent, an electric lime, used sparingly: markers, active states, hover reveals. Use it as a
   background with brand-foreground text (lime text on white is not readable).
-  A subtree can force the dark palette with data-theme="dark" (the landing hero does this).
+  A subtree can force the dark palette with data-theme="dark" (the sign-in side panel does this).
   Use the token classes (bg-card, text-muted-foreground, bg-success-soft ...) instead of hard-coded colors so
   light and dark stay in sync. Text pairs are at least 4.5:1.
 */
