@@ -17,11 +17,11 @@ export function SheetContent({
 }: React.ComponentProps<typeof Primitive.Content> & { title: string }) {
   return (
     <Primitive.Portal>
-      <Primitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+      <Primitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
       <Primitive.Content
         aria-describedby={undefined}
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex h-full w-[min(20rem,85vw)] flex-col bg-sidebar shadow-xl outline-none',
+          'fixed inset-y-0 left-0 z-50 flex h-full w-[min(20rem,85vw)] flex-col border-r bg-sidebar shadow-float outline-none',
           'data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=open]:duration-300',
           'data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=closed]:duration-200',
           className
@@ -30,7 +30,7 @@ export function SheetContent({
       >
         <Primitive.Title className="sr-only">{title}</Primitive.Title>
         {children}
-        <Primitive.Close className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40">
+        <Primitive.Close className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
           <X className="size-4" aria-hidden="true" />
           <span className="sr-only">Close menu</span>
         </Primitive.Close>
