@@ -44,7 +44,7 @@ export default async function VerificationPage() {
       ) : locked ? null : (
         <Card>
           <CardHeader title="Upload documents" icon={FileUp} />
-          <div className="mb-5 rounded-lg border bg-muted/60 p-4 text-sm">
+          <div className="mb-5 rounded-lg border bg-muted p-4 text-sm">
             <p className="flex items-center gap-2 font-semibold">
               <Info className="size-4 text-info" aria-hidden="true" />
               Data privacy notice
@@ -68,7 +68,7 @@ export default async function VerificationPage() {
           >
             <Input label="Government ID" name="governmentId" type="file" accept="image/jpeg,image/png,application/pdf" hint="JPG, PNG or PDF, up to 5 MB." />
             <Input label="Barangay clearance" name="barangayClearance" type="file" accept="image/jpeg,image/png,application/pdf" hint="JPG, PNG or PDF, up to 5 MB." />
-            <label className="flex items-start gap-2.5 rounded-lg border p-3 text-sm has-checked:border-primary/40 has-checked:bg-secondary/50">
+            <label className="flex items-start gap-2.5 rounded-lg border p-3 text-sm has-checked:border-foreground has-checked:bg-brand/20">
               <input type="checkbox" name="consent" required className="mt-0.5 size-4 accent-primary" />
               <span>I have read the data privacy notice and agree to share these documents with the Livelihood Desk.</span>
             </label>

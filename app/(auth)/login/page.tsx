@@ -38,12 +38,12 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
               <form key={role} action={enterDemo}>
                 <input type="hidden" name="role" value={role} />
                 {next && <input type="hidden" name="next" value={next} />}
-                <button className={buttonClass('outline', 'group h-14 w-full justify-start gap-3 px-3 max-lg:h-14')}>
-                  <span className="flex size-8 items-center justify-center rounded-md bg-secondary text-secondary-foreground">
+                <button className={buttonClass('outline', 'group h-auto min-h-14 w-full justify-start gap-3 px-3 py-2 text-left whitespace-normal hover:border-foreground max-lg:h-auto')}>
+                  <span className="flex size-9 items-center justify-center rounded-lg bg-brand text-brand-foreground">
                     <Icon aria-hidden="true" />
                   </span>
                   Explore as {ROLE_LABEL[role]}
-                  <ArrowRight className="ml-auto text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  <ArrowRight className="ml-auto text-muted-foreground" aria-hidden="true" />
                 </button>
               </form>
             )
@@ -52,14 +52,15 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
       ) : (
         <LoginForm next={next} />
       )}
-      <div className="mt-8 flex flex-wrap justify-between gap-2 border-t pt-6 text-sm">
-        <Link href={next ? `/register?next=${encodeURIComponent(next)}` : '/register'} className="font-semibold text-primary hover:underline">
+      <p className="mt-8 border-t pt-6 text-sm text-muted-foreground">
+        New to RaketCheck?{' '}
+        <Link
+          href={next ? `/register?next=${encodeURIComponent(next)}` : '/register'}
+          className="rounded-sm font-semibold text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           Create an account
         </Link>
-        <Link href="/reset-password" className="text-muted-foreground hover:text-foreground hover:underline">
-          Forgot password?
-        </Link>
-      </div>
+      </p>
     </AuthCard>
   )
 }

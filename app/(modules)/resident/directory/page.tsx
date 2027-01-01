@@ -27,10 +27,10 @@ export default async function DirectoryPage({ searchParams }: PageProps<'/reside
   }
   const chip = (on: boolean) =>
     cn(
-      'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap transition-all duration-200 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+      'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
       on
-        ? 'border-primary bg-primary text-primary-foreground shadow-soft'
-        : 'bg-card text-muted-foreground hover:-translate-y-0.5 hover:border-primary/30 hover:text-foreground'
+        ? 'border-brand bg-brand font-semibold text-brand-foreground'
+        : 'bg-card text-muted-foreground hover:border-foreground hover:text-foreground'
     )
 
   return (
@@ -91,12 +91,12 @@ export default async function DirectoryPage({ searchParams }: PageProps<'/reside
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {workers.map((w) => (
               <li key={w.workerId}>
-                <Card className="group relative flex h-full flex-col gap-4 transition-[box-shadow,border-color,transform] duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift">
+                <Card className="group relative flex h-full flex-col gap-4 transition-colors hover:border-foreground">
                   <div className="flex items-start gap-3">
-                    <Avatar name={w.fullName} className="size-12 text-sm ring-4 ring-secondary" />
+                    <Avatar name={w.fullName} className="size-12 text-sm" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">
-                        <Link href={`/resident/directory/${w.workerId}`} className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/40">
+                        <Link href={`/resident/directory/${w.workerId}`} className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring">
                           {w.fullName}
                         </Link>
                       </p>
@@ -107,7 +107,7 @@ export default async function DirectoryPage({ searchParams }: PageProps<'/reside
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-highlight px-2.5 text-xs font-medium text-highlight-foreground">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border bg-highlight px-2.5 py-0.5 text-xs font-semibold text-highlight-foreground">
                       <TradeIcon trade={w.tradeCategory} className="size-3.5" />
                       {w.tradeCategory ? TRADE_LABEL[w.tradeCategory] : 'Trade not set'}
                     </span>
@@ -122,7 +122,7 @@ export default async function DirectoryPage({ searchParams }: PageProps<'/reside
                         {w.completedJobs} completed jobs
                       </span>
                     </div>
-                    <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-primary group-hover:text-primary-foreground">
+                    <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-lg bg-secondary text-secondary-foreground transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
                       <ArrowRight className="size-4" />
                     </span>
                   </div>
