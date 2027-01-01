@@ -8,7 +8,7 @@
   Design tokens, named the shadcn/ui way (background, card, primary, muted, accent, destructive, border, input,
   ring, sidebar-*), so components added later with `npx shadcn add <name>` match the rest of the app.
   Flat colours only: no gradients anywhere.
-    brand    electric lime: the main button, the active nav item, selected cards. Always with brand-foreground text
+    brand    the logo's light green: the main button, the active nav item, selected cards. Always with brand-foreground text
              (lime text on white is not readable).
     ink      the strong dark surface and secondary button (black in light mode, near-white in dark mode).
     surface  the dashboard workspace behind the cards.
@@ -59,19 +59,19 @@
 
   --sidebar: #ffffff;
   --sidebar-foreground: #171717;
-  --sidebar-primary: #c6f536;
+  --sidebar-primary: #b5e282;
   --sidebar-primary-foreground: #080808;
   --sidebar-accent: #f5f6f7;
   --sidebar-accent-foreground: #171717;
   --sidebar-border: #e5e7eb;
 
-  --brand: #c6f536;
+  --brand: #b5e282;
   --brand-foreground: #080808;
   --surface: #f5f6f7;
   --ink: #080808;
   --placeholder: #737373;
   --ink-foreground: #ffffff;
-  --brand-hover: #b5e324;
+  --brand-hover: #a3d46c;
   --success-line: #bbf7d0;
   --warning-line: #fde68a;
   --danger-line: #fecaca;
@@ -120,19 +120,19 @@
 
   --sidebar: #0f0f0f;
   --sidebar-foreground: #fafafa;
-  --sidebar-primary: #c6f536;
+  --sidebar-primary: #b5e282;
   --sidebar-primary-foreground: #080808;
   --sidebar-accent: #262626;
   --sidebar-accent-foreground: #fafafa;
   --sidebar-border: #2e2e2e;
 
-  --brand: #c6f536;
+  --brand: #b5e282;
   --brand-foreground: #080808;
   --surface: #080808;
   --ink: #fafafa;
   --placeholder: #9a9a9a;
   --ink-foreground: #080808;
-  --brand-hover: #b5e324;
+  --brand-hover: #a3d46c;
   --success-line: #1f4a30;
   --warning-line: #574312;
   --danger-line: #5c2626;

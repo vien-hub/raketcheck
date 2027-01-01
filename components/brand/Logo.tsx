@@ -1,10 +1,14 @@
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
+import logoMark from './logo-mark.png'
 
 /*
   The RaketCheck logo. Every screen (landing page, sign-in pages, sidebar) uses <Logo /> or <Brand />.
-  The mark is inline SVG so it follows the theme: the shield is always the brand lime, and the R-check uses
-  `foreground` (black in light mode, white in dark mode and in sections with data-theme="dark").
-  The browser tab icon (app/icon.svg) and phone icon (app/apple-icon.png) use the same shapes; change them together.
+  The mark is the official logo (briefcase shield with a handshake) cut from its artwork, without the words under it:
+  the name is written as text next to it, so it stays sharp, readable by screen readers and spelled "RaketCheck".
+  Its dark greens do not show on the dark theme, so in dark mode it sits on a white tile.
+  The browser tab icon (app/icon.png) and phone icon (app/apple-icon.png) are the same mark on a white tile;
+  change them together.
 */
 export const APP_NAME = 'RaketCheck'
 export const APP_TAGLINE = 'Verified Local Services'
@@ -12,16 +16,16 @@ export const APP_TAGLINE = 'Verified Local Services'
 /** The logo mark alone. It is 2em tall, so the text size sets its size. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg viewBox="83 96 920 973" aria-hidden="true" className={cn('h-[2em] w-auto shrink-0', className)}>
-      <g className="fill-brand">
-        <path d="M475 96 868 198V374L783 456V265L475 185 168 265V662C168 712 188 762 222 796V911C146 858 83 772 83 662V198Z" />
-        <path d="M868 632C872 768 806 860 700 930L475 1069 401 1028V932L475 973 640 874C700 838 740 794 764 740Z" />
-      </g>
-      <path
-        className="fill-foreground"
-        d="M267 300H520C614 300 687 376 687 470C687 545 640 607 571 628L627 682 1003 309V433L632 799Q625 806 618 799L382 556H517C565 556 599 518 599 471C599 424 565 387 517 387H354V1001L267 943Z"
-      />
-    </svg>
+    <Image
+      src={logoMark}
+      // About 56 px tall at the largest use (text-[1.75rem]); 64 wide keeps the 1x/2x files small but sharp.
+      width={64}
+      // In the header of every page, so load it at once instead of lazily.
+      loading="eager"
+      alt=""
+      aria-hidden="true"
+      className={cn('h-[2em] w-auto shrink-0 dark:rounded-[0.35em] dark:bg-white dark:p-[0.15em]', className)}
+    />
   )
 }
 
