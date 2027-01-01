@@ -3,7 +3,7 @@ import { Inbox } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export function Card({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="card" className={cn('rounded-xl border bg-card p-5 text-card-foreground shadow-xs sm:p-6', className)} {...props} />
+  return <div data-slot="card" className={cn('rounded-xl border bg-card p-5 text-card-foreground shadow-soft sm:p-6', className)} {...props} />
 }
 
 // Title row at the top of a card; `action` is the optional right-hand link or button.
@@ -24,12 +24,12 @@ export function CardHeader({
     <div className={cn('mb-5 flex items-start justify-between gap-3', className)}>
       <div className="flex min-w-0 items-start gap-3">
         {Icon && (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-secondary text-secondary-foreground">
             <Icon className="size-[18px]" aria-hidden="true" />
           </span>
         )}
         <div className="min-w-0">
-          <h2 className="text-base leading-6 font-semibold">{title}</h2>
+          <h2 className="text-lg leading-7 font-semibold">{title}</h2>
           {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </div>
       </div>
@@ -53,25 +53,25 @@ export function StatCard({
   tone?: 'primary' | 'warning' | 'info' | 'danger' | 'highlight'
 }) {
   const toneClass = {
-    primary: 'bg-secondary text-secondary-foreground',
-    warning: 'bg-warning-soft text-warning',
-    info: 'bg-info-soft text-info',
-    danger: 'bg-danger-soft text-danger',
+    primary: 'border-success-line bg-success-soft text-success',
+    warning: 'border-warning-line bg-warning-soft text-warning',
+    info: 'border-info-line bg-info-soft text-info',
+    danger: 'border-danger-line bg-danger-soft text-danger',
     highlight: 'bg-highlight text-highlight-foreground',
   }[tone]
   return (
-    <Card className="flex flex-col gap-3 p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
+    <Card className="flex flex-col gap-4 p-5 sm:p-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-medium text-muted-foreground">{label}</p>
         {Icon && (
-          <span className={cn('flex size-8 items-center justify-center rounded-lg', toneClass)}>
-            <Icon className="size-4" aria-hidden="true" />
+          <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg border', toneClass)}>
+            <Icon className="size-[18px]" aria-hidden="true" />
           </span>
         )}
       </div>
       <div>
-        <p className="text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
-        {hint && <p className="mt-0.5 text-[13px] text-muted-foreground">{hint}</p>}
+        <p className="font-display text-3xl leading-none font-bold tracking-tight tabular-nums">{value}</p>
+        {hint && <p className="mt-2 text-xs text-muted-foreground">{hint}</p>}
       </div>
     </Card>
   )
@@ -90,9 +90,9 @@ export function EmptyState({
   icon?: LucideIcon
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-input bg-card/50 px-6 py-10 text-center">
-      <span className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        <Icon className="size-5" aria-hidden="true" />
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-input bg-card px-6 py-12 text-center">
+      <span className="mb-1 flex size-12 items-center justify-center rounded-lg border bg-muted text-foreground">
+        <Icon className="size-6" aria-hidden="true" />
       </span>
       <p className="text-sm font-semibold">{title}</p>
       {children && <div className="max-w-[50ch] text-sm text-muted-foreground">{children}</div>}

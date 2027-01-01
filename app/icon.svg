@@ -1,7 +1,13 @@
-<!-- PLACEHOLDER LOGO. Replace this file with the real RaketCheck logo (keep the name logo.svg),
-     or drop in a PNG and change LOGO_SRC in components/brand/Logo.tsx. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#16794b"/>
-  <path d="M32 12 47 18v11c0 10.5-6.4 18.6-15 22.5C23.4 47.6 17 39.5 17 29V18l15-6Z" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
-  <path d="m24.5 31.5 5.5 5.5 10.5-11" stroke="#ffb36b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- Browser tab icon: the mark from components/brand/Logo.tsx on a white tile (black in dark mode). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1280">
+  <style>
+    .tile { fill: #ffffff } .r { fill: #0a0a0a }
+    @media (prefers-color-scheme: dark) { .tile { fill: #0a0a0a } .r { fill: #ffffff } }
+  </style>
+  <rect class="tile" width="1280" height="1280" rx="256"/>
+  <g transform="translate(97 57.5)">
+    <path fill="#c6f536" d="M475 96 868 198V374L783 456V265L475 185 168 265V662C168 712 188 762 222 796V911C146 858 83 772 83 662V198Z"/>
+    <path fill="#c6f536" d="M868 632C872 768 806 860 700 930L475 1069 401 1028V932L475 973 640 874C700 838 740 794 764 740Z"/>
+    <path class="r" d="M267 300H520C614 300 687 376 687 470C687 545 640 607 571 628L627 682 1003 309V433L632 799Q625 806 618 799L382 556H517C565 556 599 518 599 471C599 424 565 387 517 387H354V1001L267 943Z"/>
+  </g>
 </svg>

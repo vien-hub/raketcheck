@@ -60,7 +60,7 @@ export function BookingCard({ booking, actor }: { booking: BookingRow; actor: Ac
           <StatusBadge status={booking.status} />
         </div>
       </div>
-      <p className="rounded-lg bg-muted/60 px-3.5 py-3 text-sm whitespace-pre-line">{booking.serviceDescription}</p>
+      <p className="rounded-lg border bg-muted px-3.5 py-3 text-sm whitespace-pre-line">{booking.serviceDescription}</p>
 
       {followUp.kind === 'waiting' && (
         <Alert tone="info" role="status">
@@ -114,18 +114,19 @@ export function BookingCard({ booking, actor }: { booking: BookingRow; actor: Ac
 
       {showRating && (
         <details className="group rounded-lg border px-3.5 py-2.5 open:pb-4">
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-primary">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground">
             <Star className="size-4" aria-hidden="true" />
             Rate and comment on this worker
           </summary>
           <ActionForm action={rateWorker} hidden={{ bookingId: booking.bookingId }} submitLabel="Submit rating" className="mt-3">
             <Select
+              id={`stars-${booking.bookingId}`}
               label="Stars"
               name="stars"
               defaultValue="5"
               options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${'★'.repeat(n)} (${n})` }))}
             />
-            <Textarea label="Comment (optional)" name="comment" maxLength={500} />
+            <Textarea id={`comment-${booking.bookingId}`} label="Comment (optional)" name="comment" maxLength={500} />
           </ActionForm>
         </details>
       )}

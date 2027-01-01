@@ -27,3 +27,21 @@ export function roleForPath(pathname: string): Role | null {
   }
   return null
 }
+
+/**
+ * Where to send someone after they sign in, when they were stopped on the way to a page (the proxy adds
+ * ?next=/resident/directory?trade=... to /login). Only a same-site path inside the person's own module is
+ * accepted, so a crafted link cannot send them to another site or another role's pages.
+ */
+export function safeNext(next: unknown, role: Role): string | null {
+  if (typeof next !== 'string' || next.length > 500) return null
+  if (!next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return null
+  let url: URL
+  try {
+    url = new URL(next, 'http://local')
+  } catch {
+    return null
+  }
+  if (url.origin !== 'http://local' || roleForPath(url.pathname) !== role) return null
+  return url.pathname + url.search
+}

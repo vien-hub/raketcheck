@@ -31,12 +31,13 @@ export function ReportForm({
         className="mt-3"
       >
         <Select
+          id={`reason-${targetId}`}
           label="Reason"
           name="reason"
           defaultValue={defaultReason}
           options={REPORT_REASONS.map((r) => ({ value: r, label: r }))}
         />
-        <Textarea label="Details (optional)" name="details" maxLength={400} />
+        <Textarea id={`details-${targetId}`} label="Details (optional)" name="details" maxLength={400} />
       </ActionForm>
     </details>
   )

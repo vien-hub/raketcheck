@@ -14,16 +14,16 @@ export default async function WorkerDashboard() {
   const pending = bookings?.filter((b) => b.status === 'PENDING') ?? []
 
   return (
-    <DashboardShell profile={profile} title={`Hello, ${profile.fullName.split(' ')[0]}`} subtitle="Your requests, verification and score at a glance.">
+    <DashboardShell profile={profile} title={`Welcome back, ${profile.fullName.split(' ')[0]}`} subtitle="Your requests, verification and score at a glance.">
       <VerificationBanner worker={worker} />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Reliability score" value={worker.reliabilityScore.toFixed(2)} hint="out of 5" icon={Star} tone="highlight" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Reliability score" value={worker.reliabilityScore.toFixed(2)} hint="Out of 5" icon={Star} tone="highlight" />
         <StatCard label="Completed jobs" value={worker.completedJobs} icon={CheckCircle2} />
         <StatCard label="New requests" value={pending.length} icon={Inbox} tone="warning" />
         <StatCard label="Reviews" value={worker.ratings.length} icon={MessageSquareText} tone="info" />
       </div>
       <section className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold">New booking requests</h2>
+        <h2 className="text-lg font-semibold">New booking requests</h2>
         {!bookings ? (
           <CouldNotLoad what="your booking requests" />
         ) : pending.length === 0 ? (

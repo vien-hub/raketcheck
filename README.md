@@ -92,10 +92,11 @@ Already set up the database before December 10, 2026? Run `docs/database/migrati
 - **Tailwind CSS 4** with **shadcn/ui**-style components in `components/ui` (tokens in `app/globals.css`, config in `components.json`, so `npx shadcn add <component>` drops in matching pieces).
 - **Lucide** icons (`lucide-react`) and the **Inter** font (`next/font/google`).
 - Light and dark themes: the moon/sun button switches them.
+- Flat colors only (no gradients). Lime (`brand`) marks the main button and the active item; status colors come with a soft background and a border. The rules are at the top of `app/globals.css`.
 
-### Swapping in the real logo
+### Logo
 
-`public/logo.svg` is a placeholder. Put the real file in `public/` (for example `public/logo.png`), then change `LOGO_SRC` in `components/brand/Logo.tsx`. Replace `app/icon.svg` too for the browser tab icon. Every screen uses `<Logo />` or `<Brand />`, so nothing else needs to change.
+The logo is inline SVG in `components/brand/Logo.tsx`, so it follows the light and dark themes. Every screen uses `<Logo />` or `<Brand />`; size it with a text class. `app/icon.svg` (browser tab) and `app/apple-icon.png` (phone home screen) use the same shapes, so change them together.
 
 ## Project structure
 

@@ -20,15 +20,15 @@ export default async function ReportsPage({ searchParams }: PageProps<'/admin/re
 
   return (
     <DashboardShell profile={profile} title="Reports" subtitle="Reports about worker profiles and reviews.">
-      <nav aria-label="Filter" className="inline-flex w-fit flex-wrap gap-1 rounded-lg bg-muted p-1">
+      <nav aria-label="Filter" className="inline-flex w-fit flex-wrap gap-1 rounded-lg border bg-card p-1">
         {(['OPEN', 'RESOLVED', 'DISMISSED', 'ALL'] as const).map((s) => (
           <Link
             key={s}
             href={`/admin/reports?status=${s}`}
             aria-current={s === status ? 'page' : undefined}
             className={cn(
-              'rounded-md px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
-              s === status ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              'rounded-md px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              s === status ? 'bg-brand font-semibold text-brand-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
             )}
           >
             {humanize(s)}
@@ -58,7 +58,7 @@ export default async function ReportsPage({ searchParams }: PageProps<'/admin/re
             </div>
             <p className="text-sm">{r.reason}</p>
             {r.reviewText && (
-              <blockquote className="flex gap-2 rounded-lg border-l-4 border-input bg-muted/60 px-3.5 py-2.5 text-sm">
+              <blockquote className="flex gap-2 rounded-lg border bg-muted px-3.5 py-2.5 text-sm">
                 <Quote className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span>{r.reviewText}</span>
               </blockquote>
@@ -76,7 +76,7 @@ export default async function ReportsPage({ searchParams }: PageProps<'/admin/re
             {r.status === 'OPEN' && (
               <div className="grid gap-4 border-t pt-4 md:grid-cols-2">
                 <ActionForm action={resolveReport} hidden={{ reportId: r.reportId, decision: 'dismiss' }} submitLabel="Dismiss" submitVariant="outline">
-                  <Input label="Note (optional)" name="note" maxLength={500} />
+                  <Input id={`note-${r.reportId}`} label="Note (optional)" name="note" maxLength={500} />
                 </ActionForm>
                 <ActionForm
                   action={resolveReport}
@@ -84,7 +84,7 @@ export default async function ReportsPage({ searchParams }: PageProps<'/admin/re
                   submitLabel="Confirm violation and suspend"
                   submitVariant="danger"
                 >
-                  <Input label="Finding" name="note" maxLength={500} />
+                  <Input id={`finding-${r.reportId}`} label="Finding" name="note" maxLength={500} />
                 </ActionForm>
               </div>
             )}

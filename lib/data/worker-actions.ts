@@ -56,7 +56,7 @@ export async function updateWorkerProfile(_prev: ActionState, form: FormData): P
 // When both documents are present the database sets the status to PENDING (re-review after a rejection).
 //
 // Two ways in, both checked the same way:
-//   - the browser already uploaded the file to Storage (components/ui/UploadActionForm.tsx) and sends only the
+//   - the browser already uploaded the file to Storage (DirectUpload in components/ui/ActionForm.tsx) and sends only the
 //     object path in "<field>Path"; this is what runs on Vercel, where a request body is capped at 4.5 MB;
 //   - or the form sends the File itself (fallback when JavaScript is off), and the server uploads it.
 export async function uploadDocuments(_prev: ActionState, form: FormData): Promise<ActionState> {
