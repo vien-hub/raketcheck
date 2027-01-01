@@ -16,7 +16,7 @@ type Enums_ = {
     | 'MOTORCYCLE_BIKE_REPAIR'
   booking_status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'COMPLETED'
   report_status: 'OPEN' | 'DISMISSED' | 'RESOLVED'
-  report_target: 'PROFILE' | 'REVIEW'
+  report_target: 'PROFILE' | 'REVIEW' | 'BOOKING'
   document_type: 'GOVERNMENT_ID' | 'BARANGAY_CLEARANCE'
 }
 
@@ -115,6 +115,7 @@ export type Database = {
           preferred_schedule: string
           status: Enums_['booking_status']
           worker_marked_done: boolean
+          worker_marked_done_at: string | null
           created_at: string
           updated_at: string
         }

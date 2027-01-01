@@ -73,13 +73,15 @@ const booking = (b: Partial<BookingRow> & Pick<BookingRow, 'bookingId' | 'status
   serviceDescription: '',
   preferredSchedule: days(2),
   workerMarkedDone: false,
+  workerMarkedDoneAt: null,
+  reported: false,
   createdAt: days(-1),
   rating: null,
   ...b,
 })
 
 export const DEMO_RESIDENT_BOOKINGS: BookingRow[] = [
-  booking({ bookingId: 'b1', status: 'ACCEPTED', workerMarkedDone: true, otherPartyName: 'Wilfredo Santos', otherPartyPurok: 'Purok 2', otherPartyId: w(1), serviceDescription: 'Kitchen sink is leaking under the cabinet.', preferredSchedule: days(-1) }),
+  booking({ bookingId: 'b1', status: 'ACCEPTED', workerMarkedDone: true, workerMarkedDoneAt: days(-6), otherPartyName: 'Wilfredo Santos', otherPartyPurok: 'Purok 2', otherPartyId: w(1), serviceDescription: 'Kitchen sink is leaking under the cabinet.', preferredSchedule: days(-1) }),
   booking({ bookingId: 'b2', status: 'PENDING', otherPartyName: 'Ernesto Villanueva', otherPartyPurok: 'Purok 4', otherPartyId: w(2), serviceDescription: 'Clean two window-type aircons before the holidays.', preferredSchedule: days(3) }),
   booking({ bookingId: 'b3', status: 'COMPLETED', workerMarkedDone: true, otherPartyName: 'Marites Aquino', otherPartyPurok: 'Purok 1', otherPartyId: w(3), serviceDescription: 'Whole-day general cleaning after the fiesta.', preferredSchedule: days(-10), rating: { stars: 5, comment: 'Very thorough, will book again.' } }),
   booking({ bookingId: 'b4', status: 'CANCELLED', otherPartyName: 'Jun Reyes', otherPartyPurok: 'Purok 5', otherPartyId: w(5), serviceDescription: 'Flat tire on my motorcycle.', preferredSchedule: days(-4) }),
@@ -117,8 +119,8 @@ export const DEMO_VERIFICATION_QUEUE: VerificationItem[] = [
 ]
 
 export const DEMO_REPORTS: ReportItem[] = [
-  { reportId: 'p1', targetType: 'PROFILE', targetId: w(5), reason: 'Overcharging or scam: asked for full payment before the job.', status: 'OPEN', reporterName: 'Benjie Castillo', createdAt: days(-1), resolution: null, subject: { id: w(5), name: 'Jun Reyes', accountStatus: 'ACTIVE' }, reviewText: null },
-  { reportId: 'p2', targetType: 'REVIEW', targetId: 'r9', reason: 'Offensive or false review', status: 'DISMISSED', reporterName: 'Nora Pascual', createdAt: days(-8), resolution: 'No violation found.', subject: { id: w(20), name: 'Benjie Castillo', accountStatus: 'ACTIVE' }, reviewText: '3★ Okay lang.' },
+  { reportId: 'p1', targetType: 'PROFILE', targetId: w(5), reason: 'Overcharging or scam: asked for full payment before the job.', status: 'OPEN', reporterName: 'Benjie Castillo', createdAt: days(-1), resolution: null, subject: { id: w(5), name: 'Jun Reyes', accountStatus: 'ACTIVE' }, reviewText: null, bookingText: null },
+  { reportId: 'p2', targetType: 'REVIEW', targetId: 'r9', reason: 'Offensive or false review', status: 'DISMISSED', reporterName: 'Nora Pascual', createdAt: days(-8), resolution: 'No violation found.', subject: { id: w(20), name: 'Benjie Castillo', accountStatus: 'ACTIVE' }, reviewText: '3★ Okay lang.', bookingText: null },
 ]
 
 export const DEMO_USERS: UserRow[] = [

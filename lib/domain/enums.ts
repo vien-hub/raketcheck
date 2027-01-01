@@ -25,8 +25,9 @@ export type BookingStatus = (typeof BOOKING_STATUSES)[number]
 export const REPORT_STATUSES = ['OPEN', 'DISMISSED', 'RESOLVED'] as const
 export type ReportStatus = (typeof REPORT_STATUSES)[number]
 
-// Report targets: the Use Case "Report Profile or Review" lets a resident report a worker profile or a rating.
-export const REPORT_TARGETS = ['PROFILE', 'REVIEW'] as const
+// Report targets: the Use Case "Report Profile or Review" lets a resident report a worker profile or a rating;
+// BOOKING is a job the worker marked as done that the resident says is not finished (A5 follow-up).
+export const REPORT_TARGETS = ['PROFILE', 'REVIEW', 'BOOKING'] as const
 export type ReportTarget = (typeof REPORT_TARGETS)[number]
 
 // VerificationDocument has multiplicity 2 per SkilledWorker: one government ID and one barangay clearance.

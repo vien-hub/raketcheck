@@ -36,7 +36,7 @@ CREATE TYPE public.trade_category      AS ENUM ('PLUMBING_WATERWORKS', 'ELECTRIC
                                                 'MOTORCYCLE_BIKE_REPAIR');
 CREATE TYPE public.booking_status      AS ENUM ('PENDING', 'ACCEPTED', 'DECLINED', 'CANCELLED', 'COMPLETED');
 CREATE TYPE public.report_status       AS ENUM ('OPEN', 'DISMISSED', 'RESOLVED');
-CREATE TYPE public.report_target       AS ENUM ('PROFILE', 'REVIEW');
+CREATE TYPE public.report_target       AS ENUM ('PROFILE', 'REVIEW', 'BOOKING');
 CREATE TYPE public.document_type       AS ENUM ('GOVERNMENT_ID', 'BARANGAY_CLEARANCE');
 
 -- ---------- UserAccount ----------
@@ -106,6 +106,7 @@ CREATE TABLE public.bookings (
   preferred_schedule  timestamptz NOT NULL,
   status              public.booking_status NOT NULL DEFAULT 'PENDING',
   worker_marked_done  boolean NOT NULL DEFAULT false,
+  worker_marked_done_at timestamptz,  -- set by the trigger; drives the A5 confirmation reminder
   created_at          timestamptz NOT NULL DEFAULT now(),
   updated_at          timestamptz NOT NULL DEFAULT now(),
   CHECK (resident_id <> worker_id)
@@ -131,7 +132,7 @@ CREATE TABLE public.reports (
   report_id   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   reporter_id uuid NOT NULL REFERENCES public.profiles (user_id),
   target_type public.report_target NOT NULL,
-  target_id   uuid NOT NULL,        -- skilled_workers.worker_id (PROFILE) or ratings.rating_id (REVIEW)
+  target_id   uuid NOT NULL,        -- skilled_workers.worker_id (PROFILE), ratings.rating_id (REVIEW) or bookings.booking_id (BOOKING)
   reason      varchar(500) NOT NULL CHECK (length(trim(reason)) >= 5),
   status      public.report_status NOT NULL DEFAULT 'OPEN',
   resolved_by uuid REFERENCES public.administrators (admin_id),
@@ -372,6 +373,7 @@ BEGIN
     IF NEW.status <> 'PENDING' OR NEW.worker_marked_done THEN
       RAISE EXCEPTION 'invalid status: a new booking starts as PENDING' USING ERRCODE = 'P0001';
     END IF;
+    NEW.worker_marked_done_at := NULL;
     -- S5 step 3 / A4 "date is ahead" (same rule as isFutureSchedule in lib/domain/booking.ts). Checked only on
     -- insert, so a booking whose date has passed can still be accepted, marked done and completed.
     IF NEW.preferred_schedule < now() THEN
@@ -391,6 +393,7 @@ BEGIN
     RAISE EXCEPTION 'booking locked: % is final', OLD.status USING ERRCODE = 'P0001';
   END IF;
 
+  NEW.worker_marked_done_at := OLD.worker_marked_done_at;   -- only this trigger sets it (below)
   IF NEW.status = OLD.status AND NEW.worker_marked_done = OLD.worker_marked_done THEN
     RETURN NEW;   -- description/schedule edits are covered by column grants
   END IF;
@@ -403,7 +406,7 @@ BEGIN
     NULL;
   ELSIF OLD.status = 'ACCEPTED' AND NEW.status = 'ACCEPTED' AND NOT OLD.worker_marked_done AND NEW.worker_marked_done
         AND v_uid = OLD.worker_id THEN
-    NULL;
+    NEW.worker_marked_done_at := now();   -- A5 reminder: 3 business days after this, the resident is reminded
   ELSIF OLD.status = 'ACCEPTED' AND NEW.status = 'COMPLETED' AND OLD.worker_marked_done AND NEW.worker_marked_done
         AND v_uid = OLD.resident_id THEN
     NULL;
@@ -479,6 +482,13 @@ BEGIN
       RAISE EXCEPTION 'unknown target: no such worker profile' USING ERRCODE = 'P0001';
     ELSIF NEW.target_type = 'REVIEW' AND NOT EXISTS (SELECT 1 FROM public.ratings WHERE rating_id = NEW.target_id) THEN
       RAISE EXCEPTION 'unknown target: no such review' USING ERRCODE = 'P0001';
+    -- A5: a resident reports a job the worker marked as done but that is not finished. Only their own booking,
+    -- only while it waits for their confirmation (same rule as canReportJob in lib/domain/booking.ts).
+    ELSIF NEW.target_type = 'BOOKING' AND NOT EXISTS (
+            SELECT 1 FROM public.bookings b
+             WHERE b.booking_id = NEW.target_id AND b.resident_id = NEW.reporter_id
+               AND b.status = 'ACCEPTED' AND b.worker_marked_done) THEN
+      RAISE EXCEPTION 'unknown target: no such booking waiting for your confirmation' USING ERRCODE = 'P0001';
     END IF;
     PERFORM private.write_audit('REPORT_FILED', 'reports', NEW.report_id,
       jsonb_build_object('target_type', NEW.target_type, 'target_id', NEW.target_id));
@@ -503,14 +513,16 @@ CREATE TRIGGER reports_rules BEFORE INSERT OR UPDATE ON public.reports
   FOR EACH ROW EXECUTE FUNCTION private.reports_rules();
 
 -- Who a report is about (the account that "Suspend the related account" acts on): the owner of a reported
--- profile, or the AUTHOR of a reported review (the resident who booked), never the worker the review is about.
+-- profile, the AUTHOR of a reported review (the resident who booked), never the worker the review is about,
+-- or the worker of a reported booking (BOOKING is the ELSE branch, so this compiles before the enum value commits).
 CREATE OR REPLACE FUNCTION public.report_subject(p_report uuid) RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT CASE r.target_type
            WHEN 'PROFILE' THEN r.target_id
-           ELSE (SELECT b.resident_id
-                   FROM public.ratings ra JOIN public.bookings b ON b.booking_id = ra.booking_id
-                  WHERE ra.rating_id = r.target_id)
+           WHEN 'REVIEW' THEN (SELECT b.resident_id
+                                 FROM public.ratings ra JOIN public.bookings b ON b.booking_id = ra.booking_id
+                                WHERE ra.rating_id = r.target_id)
+           ELSE (SELECT b.worker_id FROM public.bookings b WHERE b.booking_id = r.target_id)
          END
     FROM public.reports r
    WHERE r.report_id = p_report AND private.is_admin()

@@ -11,7 +11,7 @@ export default function ResetPasswordPage() {
         <Input label="Email" name="email" type="email" autoComplete="email" required />
       </ActionForm>
       <p className="mt-6 text-sm">
-        <Link href="/login" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+        <Link href="/login" className="inline-flex items-center gap-1.5 font-medium text-foreground underline underline-offset-4">
           <ArrowLeft className="size-4" aria-hidden="true" />
           Back to sign in
         </Link>

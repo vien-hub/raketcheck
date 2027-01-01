@@ -27,7 +27,7 @@ CREATE TYPE public.trade_category      AS ENUM ('PLUMBING_WATERWORKS', 'ELECTRIC
                                                 'MOTORCYCLE_BIKE_REPAIR');
 CREATE TYPE public.booking_status      AS ENUM ('PENDING', 'ACCEPTED', 'DECLINED', 'CANCELLED', 'COMPLETED');
 CREATE TYPE public.report_status       AS ENUM ('OPEN', 'DISMISSED', 'RESOLVED');
-CREATE TYPE public.report_target       AS ENUM ('PROFILE', 'REVIEW');
+CREATE TYPE public.report_target       AS ENUM ('PROFILE', 'REVIEW', 'BOOKING');
 CREATE TYPE public.document_type       AS ENUM ('GOVERNMENT_ID', 'BARANGAY_CLEARANCE');
 
 -- ---------- UserAccount ----------
@@ -97,6 +97,7 @@ CREATE TABLE public.bookings (
   preferred_schedule  timestamptz NOT NULL,
   status              public.booking_status NOT NULL DEFAULT 'PENDING',
   worker_marked_done  boolean NOT NULL DEFAULT false,
+  worker_marked_done_at timestamptz,  -- set by the trigger; drives the A5 confirmation reminder
   created_at          timestamptz NOT NULL DEFAULT now(),
   updated_at          timestamptz NOT NULL DEFAULT now(),
   CHECK (resident_id <> worker_id)
@@ -122,7 +123,7 @@ CREATE TABLE public.reports (
   report_id   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   reporter_id uuid NOT NULL REFERENCES public.profiles (user_id),
   target_type public.report_target NOT NULL,
-  target_id   uuid NOT NULL,        -- skilled_workers.worker_id (PROFILE) or ratings.rating_id (REVIEW)
+  target_id   uuid NOT NULL,        -- skilled_workers.worker_id (PROFILE), ratings.rating_id (REVIEW) or bookings.booking_id (BOOKING)
   reason      varchar(500) NOT NULL CHECK (length(trim(reason)) >= 5),
   status      public.report_status NOT NULL DEFAULT 'OPEN',
   resolved_by uuid REFERENCES public.administrators (admin_id),

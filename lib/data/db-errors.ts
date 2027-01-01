@@ -13,7 +13,7 @@ const BY_PREFIX: [string, string][] = [
   ['portfolio full', 'You can have up to 3 portfolio photos. Remove one first.'],
   ['remarks required', 'Enter the reason for rejecting.'],
   ['not submitted', 'The worker has not uploaded both documents yet.'],
-  ['unknown target', 'That profile or review no longer exists.'],
+  ['unknown target', 'That profile, review or booking no longer exists, or can no longer be reported.'],
   ['locked column', 'That field cannot be changed.'],
 ]
 

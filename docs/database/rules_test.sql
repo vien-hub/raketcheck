@@ -37,10 +37,14 @@ SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c
 SELECT full_name FROM profiles WHERE user_id='00000000-0000-0000-0000-00000000000b';
 UPDATE bookings SET status='ACCEPTED';
 UPDATE bookings SET worker_marked_done=true;
+SELECT worker_marked_done_at IS NOT NULL AS marked_done_time_set FROM bookings;
 
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 DO $$ BEGIN UPDATE bookings SET status='CANCELLED'; RAISE NOTICE 'FAIL: cancel after marked done'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok cancel after marked done blocked: %', SQLERRM; END $$;
+-- A5 follow-up: the resident reports the job marked done; the report is about the worker (c)
+INSERT INTO reports (reporter_id, target_type, target_id, reason) SELECT auth.uid(), 'BOOKING', booking_id, 'Marked as done but the job is not finished' FROM bookings;
 UPDATE bookings SET status='COMPLETED';
+DO $$ BEGIN INSERT INTO reports (reporter_id, target_type, target_id, reason) SELECT auth.uid(), 'BOOKING', booking_id, 'Other' FROM bookings; RAISE NOTICE 'FAIL: reported a completed job'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok completed job cannot be reported: %', SQLERRM; END $$;
 INSERT INTO ratings (booking_id, stars, comment) SELECT booking_id, 5, 'Great' FROM bookings;
 DO $$ BEGIN INSERT INTO ratings (booking_id, stars) SELECT booking_id, 4 FROM bookings; RAISE NOTICE 'FAIL: double rating'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok double rating blocked: %', SQLERRM; END $$;
 DO $$ BEGIN UPDATE bookings SET status='CANCELLED'; RAISE NOTICE 'FAIL: cancel completed'; EXCEPTION WHEN others THEN RAISE NOTICE 'ok cancel completed blocked: %', SQLERRM; END $$;
@@ -51,10 +55,13 @@ INSERT INTO reports (reporter_id, target_type, target_id, reason) SELECT auth.ui
 
 -- admin suspends via report
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+-- a reported booking (A5) is about its worker (c); dismiss it so only the review report is left open
+SELECT report_subject(report_id) = '00000000-0000-0000-0000-00000000000c' AS booking_report_is_about_worker FROM reports WHERE target_type='BOOKING';
+UPDATE reports SET status='DISMISSED', resolution='work finished after follow-up' WHERE target_type='BOOKING';
 -- a reported review's subject is its author (resident b), not the reviewed worker (c)
-SELECT report_subject(report_id) = '00000000-0000-0000-0000-00000000000b' AS subject_is_review_author FROM reports;
-UPDATE profiles SET account_status='SUSPENDED' WHERE user_id=(SELECT report_subject(report_id) FROM reports);
-UPDATE reports SET status='RESOLVED', resolution='confirmed';
+SELECT report_subject(report_id) = '00000000-0000-0000-0000-00000000000b' AS subject_is_review_author FROM reports WHERE target_type='REVIEW';
+UPDATE profiles SET account_status='SUSPENDED' WHERE user_id=(SELECT report_subject(report_id) FROM reports WHERE target_type='REVIEW');
+UPDATE reports SET status='RESOLVED', resolution='confirmed' WHERE target_type='REVIEW';
 SELECT status, resolved_by IS NOT NULL AS by FROM reports;
 SELECT account_status AS review_author_status, (SELECT account_status FROM profiles WHERE user_id='00000000-0000-0000-0000-00000000000c') AS reviewed_worker_status FROM profiles WHERE user_id='00000000-0000-0000-0000-00000000000b';
 -- a suspended worker leaves the directory (then resident b is reactivated for the checks below)
