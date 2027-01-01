@@ -2,11 +2,11 @@ import { AlertTriangle, CheckCircle2, Info, XCircle, Sparkles, type LucideIcon }
 import { cn } from '@/lib/utils'
 
 const TONES: Record<string, { box: string; icon: LucideIcon }> = {
-  success: { box: 'bg-success-soft text-success border-success/20', icon: CheckCircle2 },
-  warning: { box: 'bg-warning-soft text-warning border-warning/20', icon: AlertTriangle },
-  danger: { box: 'bg-danger-soft text-danger border-danger/20', icon: XCircle },
-  info: { box: 'bg-info-soft text-info border-info/20', icon: Info },
-  highlight: { box: 'bg-highlight text-highlight-foreground border-highlight-foreground/15', icon: Sparkles },
+  success: { box: 'bg-success-soft text-success border-success-line', icon: CheckCircle2 },
+  warning: { box: 'bg-warning-soft text-warning border-warning-line', icon: AlertTriangle },
+  danger: { box: 'bg-danger-soft text-danger border-danger-line', icon: XCircle },
+  info: { box: 'bg-info-soft text-info border-info-line', icon: Info },
+  highlight: { box: 'bg-highlight text-highlight-foreground border-border', icon: Sparkles },
 }
 
 /** A coloured notice with an icon. Use role="alert" for errors and role="status" for confirmations. */

@@ -14,8 +14,8 @@ export default async function WorkerRatingsPage() {
 
   return (
     <DashboardShell profile={profile} title="Ratings and Score">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <StatCard label="Reliability score" value={worker.reliabilityScore.toFixed(2)} hint="decides your place in the directory" icon={Star} tone="highlight" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <StatCard label="Reliability score" value={worker.reliabilityScore.toFixed(2)} hint="Decides your place in the directory" icon={Star} tone="highlight" />
         <StatCard label="Completed jobs" value={worker.completedJobs} icon={CheckCircle2} />
         <StatCard label="Reviews" value={worker.ratings.length} icon={MessageSquareText} tone="info" />
       </div>

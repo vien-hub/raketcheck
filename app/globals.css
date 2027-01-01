@@ -7,122 +7,137 @@
 /*
   Design tokens, named the shadcn/ui way (background, card, primary, muted, accent, destructive, border, input,
   ring, sidebar-*), so components added later with `npx shadcn add <name>` match the rest of the app.
-  The brand is black and white: primary is near-black in light mode and near-white in dark mode, and every
-  surface is a neutral grey. Colour is kept only for meaning: success / warning / danger / info (each with a
-  -soft background) on status badges. `highlight` is a neutral tag tint.
-  `brand` is the one accent, an electric lime, used sparingly: markers, active states, hover reveals. Use it as a
-  background with brand-foreground text (lime text on white is not readable).
-  A subtree can force the dark palette with data-theme="dark" (the landing hero does this).
+  Flat colours only: no gradients anywhere.
+    brand    the logo's light green: the main button, the active nav item, selected cards. Always with brand-foreground text
+             (lime text on white is not readable).
+    ink      the strong dark surface and secondary button (black in light mode, near-white in dark mode).
+    surface  the dashboard workspace behind the cards.
+    success / warning / danger / info   status only, each with a -soft background and a -line border.
+  A subtree can force the dark palette with data-theme="dark" (the sign-in side panel and the footer do this).
   Use the token classes (bg-card, text-muted-foreground, bg-success-soft ...) instead of hard-coded colors so
   light and dark stay in sync. Text pairs are at least 4.5:1.
 */
 :root {
   color-scheme: light;
-  --radius: 0.875rem;
+  --radius: 0.5rem;
 
-  --background: #fafafa;
-  --foreground: #0a0a0a;
+  --background: #ffffff;
+  --foreground: #171717;
   --card: #ffffff;
-  --card-foreground: #0a0a0a;
+  --card-foreground: #171717;
   --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
+  --popover-foreground: #171717;
 
-  --primary: #0a0a0a;
-  --primary-foreground: #fafafa;
-  --primary-hover: #262626;
-  --secondary: #f0f0f0;
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --primary-hover: #080808;
+  --secondary: #f5f6f7;
   --secondary-foreground: #171717;
-  --muted: #f2f2f2;
-  --muted-foreground: #5c5c5c;
-  --accent: #f0f0f0;
-  --accent-foreground: #0a0a0a;
-  --destructive: #b42339;
+  --muted: #f5f6f7;
+  --muted-foreground: #525252;
+  --accent: #f5f6f7;
+  --accent-foreground: #171717;
+  --destructive: #991b1b;
   --destructive-foreground: #ffffff;
 
-  --border: #e6e6e6;
-  --input: #d4d4d4;
-  --ring: #0a0a0a;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #080808;
 
-  --highlight: #f0f0f0;
-  --highlight-foreground: #262626;
-  --success: #12684a;
-  --success-soft: #e3f3ea;
-  --warning: #84520b;
-  --warning-soft: #fdf0d6;
-  --danger: #a3283c;
-  --danger-soft: #fbe8eb;
-  --info: #1d5d84;
-  --info-soft: #e5f0f7;
-  --neutral: #5c5c5c;
-  --neutral-soft: #f0f0f0;
+  --highlight: #f5f6f7;
+  --highlight-foreground: #171717;
+  --success: #166534;
+  --success-soft: #dcfce7;
+  --warning: #92400e;
+  --warning-soft: #fef3c7;
+  --danger: #991b1b;
+  --danger-soft: #fee2e2;
+  --info: #1e40af;
+  --info-soft: #dbeafe;
+  --neutral: #525252;
+  --neutral-soft: #f5f6f7;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #0a0a0a;
-  --sidebar-primary: #0a0a0a;
-  --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #f2f2f2;
-  --sidebar-accent-foreground: #0a0a0a;
-  --sidebar-border: #e6e6e6;
+  --sidebar-foreground: #171717;
+  --sidebar-primary: #b5e282;
+  --sidebar-primary-foreground: #080808;
+  --sidebar-accent: #f5f6f7;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #e5e7eb;
 
-  --shadow-color: 0 0% 0%;
-  --glow: rgba(0, 0, 0, 0.04);
-
-  --brand: #c6f135;
-  --brand-foreground: #0a0a0a;
+  --brand: #b5e282;
+  --brand-foreground: #080808;
+  --surface: #f5f6f7;
+  --ink: #080808;
+  --placeholder: #737373;
+  --ink-foreground: #ffffff;
+  --brand-hover: #a3d46c;
+  --success-line: #bbf7d0;
+  --warning-line: #fde68a;
+  --danger-line: #fecaca;
+  --info-line: #bfdbfe;
+  --neutral-line: #e5e7eb;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --background: #0a0a0a;
+  --background: #0f0f0f;
   --foreground: #fafafa;
-  --card: #121212;
+  --card: #161616;
   --card-foreground: #fafafa;
-  --popover: #161616;
+  --popover: #1c1c1c;
   --popover-foreground: #fafafa;
 
   --primary: #fafafa;
   --primary-foreground: #0a0a0a;
-  --primary-hover: #e0e0e0;
-  --secondary: #1c1c1c;
+  --primary-hover: #ffffff;
+  --secondary: #232323;
   --secondary-foreground: #ededed;
-  --muted: #181818;
-  --muted-foreground: #a3a3a3;
-  --accent: #1f1f1f;
+  --muted: #1f1f1f;
+  --muted-foreground: #b3b3b3;
+  --accent: #262626;
   --accent-foreground: #fafafa;
-  --destructive: #f08a9b;
+  --destructive: #fca5a5;
   --destructive-foreground: #1d070b;
 
-  --border: #262626;
-  --input: #363636;
+  --border: #2e2e2e;
+  --input: #3a3a3a;
   --ring: #fafafa;
 
-  --highlight: #1f1f1f;
+  --highlight: #232323;
   --highlight-foreground: #e5e5e5;
-  --success: #7fd6ad;
-  --success-soft: #133024;
-  --warning: #f2c57c;
-  --warning-soft: #352810;
-  --danger: #f2a3b0;
-  --danger-soft: #37171d;
-  --info: #9cc9ea;
-  --info-soft: #132737;
-  --neutral: #a3a3a3;
-  --neutral-soft: #1f1f1f;
+  --success: #86efac;
+  --success-soft: #12291b;
+  --warning: #fcd34d;
+  --warning-soft: #2e2309;
+  --danger: #fca5a5;
+  --danger-soft: #321616;
+  --info: #93c5fd;
+  --info-soft: #14233d;
+  --neutral: #b3b3b3;
+  --neutral-soft: #232323;
 
-  --sidebar: #0d0d0d;
+  --sidebar: #0f0f0f;
   --sidebar-foreground: #fafafa;
-  --sidebar-primary: #fafafa;
-  --sidebar-primary-foreground: #0a0a0a;
-  --sidebar-accent: #1c1c1c;
+  --sidebar-primary: #b5e282;
+  --sidebar-primary-foreground: #080808;
+  --sidebar-accent: #262626;
   --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: #222222;
+  --sidebar-border: #2e2e2e;
 
-  --shadow-color: 0 0% 0%;
-  --glow: rgba(255, 255, 255, 0.05);
-
-  --brand: #c6f135;
-  --brand-foreground: #0a0a0a;
+  --brand: #b5e282;
+  --brand-foreground: #080808;
+  --surface: #080808;
+  --ink: #fafafa;
+  --placeholder: #9a9a9a;
+  --ink-foreground: #080808;
+  --brand-hover: #a3d46c;
+  --success-line: #1f4a30;
+  --warning-line: #574312;
+  --danger-line: #5c2626;
+  --info-line: #24406e;
+  --neutral-line: #3a3a3a;
 }
 
 @theme inline {
@@ -154,6 +169,16 @@
   --color-ring: var(--ring);
 
   --color-brand: var(--brand);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-brand-hover: var(--brand-hover);
+  --color-success-line: var(--success-line);
+  --color-warning-line: var(--warning-line);
+  --color-danger-line: var(--danger-line);
+  --color-info-line: var(--info-line);
+  --color-neutral-line: var(--neutral-line);
   --color-brand-foreground: var(--brand-foreground);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
@@ -179,10 +204,10 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* Layered, slightly tinted shadows: soft for resting cards, lift for hover, float for menus and previews. */
-  --shadow-soft: 0 1px 2px hsl(var(--shadow-color) / 0.04), 0 2px 8px -2px hsl(var(--shadow-color) / 0.06);
-  --shadow-lift: 0 2px 4px hsl(var(--shadow-color) / 0.04), 0 14px 30px -10px hsl(var(--shadow-color) / 0.16);
-  --shadow-float: 0 4px 8px hsl(var(--shadow-color) / 0.05), 0 28px 56px -16px hsl(var(--shadow-color) / 0.25);
+  /* Borders do the work; shadows stay minimal. float is only for menus and the phone drawer. */
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.06);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.12);
 
   /* Page content eases in; children of .stagger follow one after another. */
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -250,17 +275,6 @@
 }
 
 @layer utilities {
-  /* Frosted panel for sticky bars and the phone tab bar. */
-  .glass {
-    background-color: color-mix(in oklab, var(--background) 78%, transparent);
-    backdrop-filter: saturate(1.6) blur(14px);
-    -webkit-backdrop-filter: saturate(1.6) blur(14px);
-  }
-  /* Soft brand-tinted wash at the top of a page. */
-  .bg-glow {
-    background-image: radial-gradient(64rem 24rem at 50% -10rem, var(--glow), transparent 70%);
-    background-repeat: no-repeat;
-  }
   /* Direct children fade up one after another. */
   .stagger > * {
     animation: var(--animate-fade-up);

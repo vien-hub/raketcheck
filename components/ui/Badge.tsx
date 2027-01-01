@@ -4,12 +4,12 @@ import { humanize } from '@/lib/domain/enums'
 
 // Small status tag. The word is always there; colour only reinforces it.
 const tones = {
-  success: 'bg-success-soft text-success ring-success/15',
-  warning: 'bg-warning-soft text-warning ring-warning/15',
-  danger: 'bg-danger-soft text-danger ring-danger/15',
-  info: 'bg-info-soft text-info ring-info/15',
-  neutral: 'bg-neutral-soft text-neutral ring-neutral/15',
-  highlight: 'bg-highlight text-highlight-foreground ring-highlight-foreground/15',
+  success: 'bg-success-soft text-success border-success-line',
+  warning: 'bg-warning-soft text-warning border-warning-line',
+  danger: 'bg-danger-soft text-danger border-danger-line',
+  info: 'bg-info-soft text-info border-info-line',
+  neutral: 'bg-neutral-soft text-neutral border-neutral-line',
+  highlight: 'bg-highlight text-highlight-foreground border-border',
 } as const
 
 export type BadgeTone = keyof typeof tones
@@ -19,7 +19,7 @@ export function Badge({ className, tone = 'neutral', ...props }: React.Component
     <span
       data-slot="badge"
       className={cn(
-        'inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset [&_svg]:size-3.5',
+        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap [&_svg]:size-3.5',
         tones[tone],
         className
       )}
@@ -40,7 +40,7 @@ export function VerifiedBadge({ className }: { className?: string }) {
 
 // Every enum value from Class Diagram C1 that is shown as a status.
 const STATUS_TONE: Record<string, BadgeTone> = {
-  ACTIVE: 'success',
+  ACTIVE: 'info',
   APPROVED: 'success',
   COMPLETED: 'success',
   RESOLVED: 'success',
@@ -50,7 +50,7 @@ const STATUS_TONE: Record<string, BadgeTone> = {
   REJECTED: 'danger',
   DECLINED: 'danger',
   SUSPENDED: 'danger',
-  CANCELLED: 'neutral',
+  CANCELLED: 'danger',
   DISMISSED: 'neutral',
   DEACTIVATED: 'neutral',
 }
