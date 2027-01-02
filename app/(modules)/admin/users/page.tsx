@@ -48,7 +48,7 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
         <CouldNotLoad what="the users" />
       ) : (
         <Card className="overflow-hidden p-0 sm:p-0">
-          <Table minWidth="min-w-[900px]">
+          <Table label="Users" minWidth="min-w-[1040px]">
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
@@ -83,9 +83,10 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
                       {self ? (
                         <span className="text-[13px] text-muted-foreground">Your account</span>
                       ) : (
-                        <ActionForm inline action={manageAccount} hidden={{ userId: u.userId }} submitLabel="Apply" submitVariant="outline">
+                        <ActionForm inline action={manageAccount} hidden={{ userId: u.userId }} submitLabel="Apply" submitVariant="outline" className="w-60 flex-row flex-wrap items-center gap-2 [&_label]:sr-only [&_select]:h-10 [&_select]:w-36 [&>p]:basis-full [&>p]:empty:hidden">
                           <Select
-                            label="Status"
+                            id={`status-${u.userId}`}
+                            label={`Status of ${u.fullName}`}
                             name="status"
                             defaultValue={u.accountStatus}
                             options={ACCOUNT_STATUSES.map((s) => ({ value: s, label: humanize(s) }))}
@@ -97,8 +98,8 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
                       {self || (u.role === 'ADMINISTRATOR' && !profile.isHeadAdmin) ? (
                         <span className="text-[13px] text-muted-foreground">-</span>
                       ) : (
-                        <ActionForm inline action={assignRole} hidden={{ userId: u.userId }} submitLabel="Apply" submitVariant="outline">
-                          <Select label="Role" name="role" defaultValue={u.role} options={roleOptions} />
+                        <ActionForm inline action={assignRole} hidden={{ userId: u.userId }} submitLabel="Apply" submitVariant="outline" className="w-76 flex-row flex-wrap items-center gap-2 [&_label]:sr-only [&_select]:h-10 [&_select]:w-52 [&>p]:basis-full [&>p]:empty:hidden">
+                          <Select id={`role-${u.userId}`} label={`Role of ${u.fullName}`} name="role" defaultValue={u.role} options={roleOptions} />
                         </ActionForm>
                       )}
                     </TableCell>

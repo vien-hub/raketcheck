@@ -9,7 +9,7 @@ import { requireRole } from '@/lib/auth/session'
 import { sendBookingRequest } from '@/lib/data/bookings-actions'
 import { getWorkerProfile } from '@/lib/data/directory'
 import { TRADE_LABEL } from '@/lib/domain/enums'
-import { formatDate } from '@/lib/utils'
+import { formatDate, toManilaDateTimeLocal } from '@/lib/utils'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -40,23 +40,23 @@ export default async function WorkerProfilePage({ params }: PageProps<'/resident
                   {worker.completedJobs} completed jobs
                 </span>
               </div>
-              <span className="ml-auto inline-flex h-7 items-center gap-1.5 rounded-full bg-highlight px-3 text-[13px] font-medium text-highlight-foreground">
+              <span className="ml-auto inline-flex h-7 items-center gap-1.5 rounded-full border bg-highlight px-3 text-[13px] font-semibold text-highlight-foreground">
                 <TradeIcon trade={worker.tradeCategory} className="size-4" />
                 {worker.tradeCategory ? TRADE_LABEL[worker.tradeCategory] : 'Trade not set'}
               </span>
             </div>
-            <h2 className="flex items-center gap-2 text-base font-semibold">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
               <UserRound className="size-4 text-muted-foreground" aria-hidden="true" />
               About
             </h2>
             {worker.bio && <p className="mt-3 text-sm whitespace-pre-line">{worker.bio}</p>}
-            <dl className="mt-5 grid gap-4 rounded-lg bg-muted/60 p-4 text-sm sm:grid-cols-2">
+            <dl className="mt-5 grid gap-4 rounded-lg border bg-muted p-4 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Services</dt>
+                <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Services</dt>
                 <dd className="mt-1">{worker.subServices.join(', ') || 'Not listed'}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Rates</dt>
+                <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Rates</dt>
                 <dd className="mt-1 whitespace-pre-line">{worker.serviceRates || 'Ask the worker'}</dd>
               </div>
             </dl>
@@ -97,11 +97,19 @@ export default async function WorkerProfilePage({ params }: PageProps<'/resident
           </Card>
         </div>
 
-        <Card className="h-fit border-primary/25 shadow-md shadow-primary/5 lg:sticky lg:top-10">
+        <Card className="h-fit lg:sticky lg:top-8">
           <CardHeader title="Send a booking request" description="The worker accepts or declines." icon={CalendarPlus} />
           <ActionForm action={sendBookingRequest} hidden={{ workerId: worker.workerId }} submitLabel="Send request" pendingLabel="Sending…">
             <Textarea label="What do you need done?" name="description" required minLength={5} maxLength={1000} />
-            <Input label="Preferred date and time" name="schedule" type="datetime-local" required />
+            <Input
+              label="Preferred date and time"
+              name="schedule"
+              type="datetime-local"
+              // Past dates are greyed out in the picker; the server and the database still check (S5).
+              min={toManilaDateTimeLocal(new Date())}
+              hint="Philippine time"
+              required
+            />
           </ActionForm>
         </Card>
       </div>
