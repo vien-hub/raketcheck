@@ -63,7 +63,7 @@ export default async function VerificationQueuePage() {
                 submitLabel="Reject"
                 submitVariant="danger"
               >
-                <Textarea label="Remarks for the worker" name="remarks" required maxLength={500} />
+                <Textarea id={`remarks-${w.workerId}`} label="Remarks for the worker" name="remarks" required maxLength={500} />
               </ActionForm>
             </div>
           </Card>

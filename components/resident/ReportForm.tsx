@@ -20,8 +20,8 @@ export function ReportForm({ targetType, targetId, label }: { targetType: Report
         pendingLabel="Sending…"
         className="mt-3"
       >
-        <Select label="Reason" name="reason" options={REPORT_REASONS.map((r) => ({ value: r, label: r }))} />
-        <Textarea label="Details (optional)" name="details" maxLength={400} />
+        <Select id={`reason-${targetId}`} label="Reason" name="reason" options={REPORT_REASONS.map((r) => ({ value: r, label: r }))} />
+        <Textarea id={`details-${targetId}`} label="Details (optional)" name="details" maxLength={400} />
       </ActionForm>
     </details>
   )
