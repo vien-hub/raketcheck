@@ -71,7 +71,7 @@ export default async function ResidentDashboard() {
             </Link>
           </div>
           <Card className="overflow-hidden p-0 sm:p-0">
-            <Table>
+            <Table label="Recent bookings">
               <TableHeader>
                 <TableRow>
                   <TableHead>Worker</TableHead>

@@ -16,7 +16,7 @@ export default async function AuditLogPage() {
         <CouldNotLoad what="the audit log" />
       ) : (
         <Card className="overflow-hidden p-0 sm:p-0">
-          <Table minWidth="min-w-[760px]">
+          <Table label="Audit log" minWidth="min-w-[760px]">
             <TableHeader>
               <TableRow>
                 <TableHead>Time</TableHead>

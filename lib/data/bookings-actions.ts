@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getCurrentProfile } from '@/lib/auth/session'
 import { applyBookingAction, canRate, isFutureSchedule, type BookingAction } from '@/lib/domain/booking'
 import { isValidStars, MAX_COMMENT_LENGTH } from '@/lib/domain/rating'
+import { parseManilaDateTime } from '@/lib/utils'
 import { done, fail, type ActionState } from './action-state'
 import { friendlyDbError } from './db-errors'
 
@@ -18,7 +19,7 @@ export async function sendBookingRequest(_prev: ActionState, form: FormData): Pr
   const workerId = String(form.get('workerId') ?? '')
   const description = String(form.get('description') ?? '').trim()
   const scheduleRaw = String(form.get('schedule') ?? '')
-  const schedule = new Date(scheduleRaw)
+  const schedule = parseManilaDateTime(scheduleRaw)
 
   if (description.length < 5 || description.length > 1000) return fail('Describe the job in 5 to 1000 characters.')
   if (!scheduleRaw || Number.isNaN(schedule.getTime())) return fail('Choose a preferred date and time.')

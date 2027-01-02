@@ -48,7 +48,7 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
         <CouldNotLoad what="the users" />
       ) : (
         <Card className="overflow-hidden p-0 sm:p-0">
-          <Table minWidth="min-w-[1040px]">
+          <Table label="Users" minWidth="min-w-[1040px]">
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>

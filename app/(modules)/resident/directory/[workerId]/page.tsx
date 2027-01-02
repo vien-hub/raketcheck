@@ -9,7 +9,7 @@ import { requireRole } from '@/lib/auth/session'
 import { sendBookingRequest } from '@/lib/data/bookings-actions'
 import { getWorkerProfile } from '@/lib/data/directory'
 import { TRADE_LABEL } from '@/lib/domain/enums'
-import { formatDate } from '@/lib/utils'
+import { formatDate, toManilaDateTimeLocal } from '@/lib/utils'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -101,7 +101,15 @@ export default async function WorkerProfilePage({ params }: PageProps<'/resident
           <CardHeader title="Send a booking request" description="The worker accepts or declines." icon={CalendarPlus} />
           <ActionForm action={sendBookingRequest} hidden={{ workerId: worker.workerId }} submitLabel="Send request" pendingLabel="Sending…">
             <Textarea label="What do you need done?" name="description" required minLength={5} maxLength={1000} />
-            <Input label="Preferred date and time" name="schedule" type="datetime-local" required />
+            <Input
+              label="Preferred date and time"
+              name="schedule"
+              type="datetime-local"
+              // Past dates are greyed out in the picker; the server and the database still check (S5).
+              min={toManilaDateTimeLocal(new Date())}
+              hint="Philippine time"
+              required
+            />
           </ActionForm>
         </Card>
       </div>
