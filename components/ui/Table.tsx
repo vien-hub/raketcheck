@@ -3,18 +3,18 @@ import { cn } from "@/lib/utils";
 // Scrolls sideways on small screens instead of squashing columns.
 export function Table({ className, minWidth = "min-w-[640px]", ...props }: React.TableHTMLAttributes<HTMLTableElement> & { minWidth?: string }) {
   return (
-    <div className="overflow-x-auto rounded-[inherit]">
+    <div className="relative overflow-x-auto rounded-[inherit]">
       <table className={cn("w-full border-collapse text-sm [&_td:first-child]:pl-5 sm:[&_td:first-child]:pl-6 [&_th:first-child]:pl-5 sm:[&_th:first-child]:pl-6 [&_td:last-child]:pr-5 sm:[&_td:last-child]:pr-6 [&_th:last-child]:pr-5 sm:[&_th:last-child]:pr-6", minWidth, className)} {...props} />
     </div>
   );
 }
-export const TableHeader = (p: React.HTMLAttributes<HTMLTableSectionElement>) => <thead className="border-b bg-muted/60" {...p} />;
+export const TableHeader = (p: React.HTMLAttributes<HTMLTableSectionElement>) => <thead className="border-b bg-muted" {...p} />;
 export const TableBody = (p: React.HTMLAttributes<HTMLTableSectionElement>) => <tbody {...p} />;
 export function TableRow({ className, ...p }: React.HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={cn("border-b border-border transition-colors last:border-0 hover:bg-muted/40", className)} {...p} />;
+  return <tr className={cn("border-b border-border transition-colors last:border-0 hover:bg-muted", className)} {...p} />;
 }
 export function TableHead({ className, ...p }: React.ThHTMLAttributes<HTMLTableCellElement>) {
-  return <th scope="col" className={cn("h-10 px-3 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase", className)} {...p} />;
+  return <th scope="col" className={cn("h-11 px-3 text-left text-xs font-semibold tracking-wider text-muted-foreground uppercase", className)} {...p} />;
 }
 export function TableCell({ className, ...p }: React.TdHTMLAttributes<HTMLTableCellElement>) {
   return <td className={cn("px-3 py-3.5 align-top", className)} {...p} />;

@@ -11,7 +11,7 @@ export function BarList({ items }: { items: { label: string; value: number }[] }
           </div>
           <span className="h-2 overflow-hidden rounded-full bg-muted">
             <span
-              className="block h-full rounded-full bg-gradient-to-r from-primary/70 to-primary"
+              className="block h-full rounded-full bg-ink"
               style={{ width: `${Math.max(i.value ? 3 : 0, (i.value / max) * 100)}%` }}
             />
           </span>

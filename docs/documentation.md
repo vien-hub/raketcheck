@@ -81,3 +81,13 @@ database (`docs/database/triggers.sql` and `rls.sql`, the real gatekeeper).
 
 See the root `README.md` for installation, commands, folder structure and the Git workflow.
 `docs/database/README.md` lists the SQL files, their order and how to test them on a local PostgreSQL.
+
+## 7. Known limitations
+
+Recorded so the team and the adviser know them; each is planned for the next sprint.
+
+| Area | Limitation | Plan |
+| --- | --- | --- |
+| Data privacy (RA 10173) | The `profiles_select` policy (`rls.sql`) lets any signed-in user read the whole row of every approved, active worker, including `email` and `contact_number`, and lets a worker read the same of residents who booked them. The screens never show these fields to other users, but a direct call to the Supabase API returns them. Checked on January 2, 2027: an unrelated resident could read both approved workers' email and contact number. Other residents and administrators are not exposed. | Restrict `profiles_select` to self and administrators, and give the directory and bookings a `public_profile` view with only `user_id`, `full_name` and `purok_zone` (new migration, with refusal checks in `rules_test.sql`). |
+| Report resolution (S7) | Suspending the account and closing the report are two separate writes (`lib/data/admin-actions.ts`). If the second fails, the account is suspended but the report stays `OPEN`; the administrator can resolve it again. | One database function that does both in a single transaction. |
+| Confirmation reminder (A5) | The 3-business-day reminder skips Saturdays and Sundays but counts Philippine public holidays as business days. | A holiday list, updated each year after the proclamation. |
