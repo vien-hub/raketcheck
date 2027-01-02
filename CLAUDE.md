@@ -38,7 +38,7 @@ New reads and actions must follow the same pattern, so that every screen still r
 **Each rule is enforced twice.**
 - `lib/domain/` holds pure TypeScript copies of the rules in the UML diagrams: the booking life cycle, the rating rule and reliability score, upload checks, registration validation and the enums from Class Diagram C1. These are unit tested. The UI uses them to decide which controls to show, and the actions use them to return a clear message before calling the database.
 - The database enforces the same rules with triggers in `docs/database/triggers.sql` and RLS in `rls.sql`. Triggers raise `P0001` with a prefix such as `bad status change:` or `not allowed:`. `lib/data/db-errors.ts` (`friendlyDbError`) maps these to the messages users see.
-- If you change a rule, change it in both places. Comments cite diagram IDs (S1–S9 sequence, A1–A9 activity, UC use case, C1 class); keep those references, because `docs/documentation.md` maps each diagram to the code.
+- If you change a rule, change it in both places. Comments cite diagram IDs (S1–S9 sequence, A1–A10 activity, UC use case, C1 class); keep those references, because `docs/documentation.md` maps each diagram to the code.
 
 **Data layer (`lib/data`).**
 - `<module>.ts` holds reads, imported only from Server Components.

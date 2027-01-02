@@ -1,57 +1,83 @@
 # RaketCheck Status
 
-As of December 14, 2026 · Cruzante, Aaron; Espedillon, Arvien (3CS-A)
+As of January 2, 2027 · Cruzante, Aaron; Espedillon, Arvien (3CS-A)
 
 ## Summary
 
-Sprint 0 (December 1 to 11) is done. Its work is merged into `main` through PR #7 (December 11). The site is deployed on Vercel and connected to a live Supabase project. The holiday break runs December 19, 2026 to January 3, 2027. Sprint 1 starts January 4, 2027. The full plan is in [SPRINT_PLAN.md](SPRINT_PLAN.md).
+Every screen and backend rule from the UML diagrams (revision 4) is built and tested. The remaining work is
+review and merging, running the database migrations on live Supabase, setting up the live email sender, and
+the user acceptance test (`docs/UAT.md`).
 
 | Item | Status |
 | --- | --- |
-| Current phase | Between Sprint 0 (done) and Sprint 1 (starts January 4, 2027) |
-| Deployment | Vercel: https://raketcheck.vercel.app/login |
-| Backend | Live Supabase project, connected to Vercel |
+| Current phase | End of Sprint 0. Sprint 1 starts January 4, 2027 |
+| Deployment | Vercel: https://raketcheck.vercel.app (connected to live Supabase, not in preview mode) |
+| CI (GitHub Actions) | Running on every PR into `dev` and `main`: lint, build, type check, unit tests (T-02, PR #16) |
+| Unit tests | 54 on `main` plus the open PRs; 61 with #23 |
+| UML diagrams | Revision 4 in `docs/diagrams/` (PR #17) |
 | Task board (GitHub Projects) | Not created yet; to be created at Sprint 1 Planning |
-| CI (GitHub Actions) | Not set up; this is task T-02 in Sprint 1 |
 
-## Done in Sprint 0
+## Merged
 
-| Date | Commit or PR | Work |
+| PR | Into | Work |
 | --- | --- | --- |
-| Dec 9 | `7f086ba` | Scaffolded the app from the UML diagrams. Every module (Resident, Skilled Worker, Administrator) has a first version of its screens. |
-| Dec 9 | `b52e37d` | Preview mode: without Supabase, the site runs on sample data. |
-| Dec 9 | `70233ea`, PR #4 | Scrum sprint plan (`docs/SPRINT_PLAN.md`). |
-| Dec 10 | `0eb0b23`, PR #5 | Backend works on a real Supabase project: uploads go straight to Storage, the email links work, `setup.sql` sets up the database in one paste, migration `001` updates existing databases, and `/api/health` shows which setup steps are done. |
-| Dec 11 | `6384cd3`, PR #6 | Front-end redesign: Tailwind, shadcn/ui, Lucide icons and the Inter font; a new landing page, sidebar and phone menu. |
-| Dec 11 | PR #7 | `dev` merged into `main`. |
+| #14 | dev | `dev` brought up to date with `main` |
+| #15 | dev | `.gitattributes`: LF line endings, so the `setup.sql` test passes on Windows |
+| #16 | dev | CI workflow (T-02) |
+| #17 | dev | UML revision 4 and matching notes in `documentation.md` |
+| #18 | dev | A booking's date must be in the future (S5, A4), in the app and the database (migration 002) |
+| #19 | dev | `npm run db:setup-file` works on Windows |
+| #20 | dev | A reported review suspends the review's author, not the reviewed worker (S7, A7; migration 003) |
+| #21 | dev | No cancelling after the worker marks the job as done (A5, A6; migration 004) |
+| #22 | dev | The enums in the code are tested against `schema.sql` (C1) |
+| #24 | dev | Placeholder logo replaced |
+| #25 | main | Release of the above |
+| #27 | main | UI redesign: flat colours, new app shell, role cards |
 
-## Sprint 1 backlog: what is already partly done
+## Open pull requests (for Arvien's review)
 
-Several Sprint 1 items are partly finished from Sprint 0:
+Merge #28 first; the others can then go in any order.
 
-| ID | Story | State |
+| PR | Work | Notes |
 | --- | --- | --- |
-| T-01 | Live Supabase with the schema, RLS, triggers and storage | Partly done: the project is live and connected to Vercel, but `rules_test.sql` has not been run against it yet. |
-| T-02 | Lint, type check and unit tests on every PR | Not started; no `.github/workflows` exists |
-| US-01 to US-03 | Register, log in by role, reset password | Screens and actions exist; still to test against live Supabase and the diagrams |
+| #28 | Sync `dev` with `main` (brings #27 into `dev`) | No conflicts |
+| #23 | A5 follow-up: after 3 business days the resident is reminded to confirm a job marked done, and can report an unfinished job | Reminder only; nothing changes a booking by itself. Needs migration 005 on live **before** it reaches `main` |
+| #29 | Official logo (briefcase shield with a handshake) and the brand green taken from it | The name stays as text: "RaketCheck" |
+| #30 | Known limitations, the rules test result, the live email checklist (T8, T9, T10) | Documentation only |
+| #31 | Booking times read as Philippine time; tables that scroll sideways are reachable by keyboard (T11, T12) | Fixes an 8-hour shift on Vercel (UTC) |
+| this PR | This status report and the UAT script (T14, T15) | Documentation only |
 
-## Code health (checked December 14, 2026 on a Windows checkout)
+## Checks done on January 2, 2027
 
-| Check | Result | Note |
-| --- | --- | --- |
-| `npm run lint` | Pass | |
-| `npm test` | 31 of 32 pass | `setup-sql.test.ts` fails on Windows only. `core.autocrlf=true` checks out the SQL files with CRLF line endings, while `build-setup-sql.mjs` joins the parts with LF. The committed files are correct, and the test should pass on Linux CI. |
-| `npx tsc --noEmit` | 5 errors | `PageProps` and `LayoutProps` are not found. Next.js generates these global types during `next dev` or `next build`, so run one of those first. This is not a code defect. |
+| Check | Result |
+| --- | --- |
+| `rules_test.sql` (all triggers and RLS, up to migration 005) | Run on PostgreSQL 17 (PGlite): no errors, 11 of 11 refusal checks `ok`, 0 `FAIL`, all result rows as expected |
+| Walkthrough of every screen for all roles (T11) | 18 screens: every diagram rule present (S2 to S9, A4 to A6); found and fixed the booking time-zone bug (#31) |
+| Accessibility and phone width (T12, T-05) | 18 screens × desktop, 360 px light and 360 px dark: 0 axe violations (WCAG 2.1 AA), no sideways overflow, visible focus on every stop, menus close with Escape |
+| Lint, type check, build, unit tests | Pass on every open PR, locally and in CI |
 
-## Open items
+## Needs a person (cannot be done from the code)
 
-- Revise the UC1 use case diagram so that every actor is outside the system boundary (see "Outside the repo").
-- Run `rules_test.sql` against the live Supabase project (T-01).
-- Pin LF line endings for `docs/database/*.sql` in a `.gitattributes`, so the setup test passes on Windows.
-- Delete the merged remote branches `feature/backend-setup`, `feature/frontend-redesign` and `feature/sprint-plan`.
-- Create the GitHub Projects board, with one issue per story, at Sprint 1 Planning.
-- `public/logo.svg` is still the placeholder logo.
+1. **Run the migrations on live Supabase.** SQL Editor: `002`, `003`, `004` now, if not already applied; `005`
+   before #23 reaches `main`. Each file in `docs/database/migrations/` says at the top what it changes.
+2. **Set up the email sender.** Supabase's built-in sender sends 2 emails per hour, only to team members.
+   Steps in `README.md`, "Before real users sign up".
+3. **User acceptance test** with Livelihood Desk staff and sample residents (T-04), using `docs/UAT.md`.
+4. **Release.** After UAT, open a `dev` → `main` pull request. The project manager merges it, and Vercel deploys.
 
-## Outside the repo
+## Known limitations
 
-- **UML revision requested.** The UC1 use case diagram is incorrect: one actor is drawn below the system boundary. Actors belong outside the boundary, so the diagram in `docs/diagrams/RaketCheck_UML_Diagrams.pdf` needs to be redrawn and the PDF replaced.
+Listed with their plan in `docs/documentation.md`, section 7:
+- Other signed-in users can read an approved worker's email and contact number through the API (RA 10173).
+- Suspending an account and closing its report are two separate writes (S7).
+- The 3-business-day reminder counts public holidays as business days (A5).
+
+Also open: automated end-to-end tests (T-03, Sprint 5). The January 2 walkthrough was a scripted, one-time check
+and is not saved in the repository.
+
+## For the next UML revision
+
+The code now differs from revision 4 in these places; the diagrams should be updated:
+- **S7, A7:** a reported review is about its author, not the reviewed worker.
+- **A6:** no cancelling once the worker has marked the job as done.
+- **A5, UC1, C1:** the 3-business-day reminder, the BOOKING report target and `bookings.worker_marked_done_at`.
