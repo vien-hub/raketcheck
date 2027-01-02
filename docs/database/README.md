@@ -51,3 +51,13 @@ for f in local_supabase_stub.sql setup.sql; do
 done
 psql -d raketcheck_test -f rules_test.sql   # look for FAIL in the NOTICE lines
 ```
+
+Never run `rules_test.sql` on the live Supabase project: it creates test accounts in `auth.users` and does not
+remove them.
+
+**Last run: January 2, 2027**, on PostgreSQL 17 (PGlite, an in-memory PostgreSQL build), with `setup.sql` and
+`rules_test.sql` from PR #23 (all changes up to migration 005). `\set` was dropped and `\ir seed.sql` was pasted
+in, because those are psql commands. Result: the whole script ran with no error, all 11 refusal checks printed
+`ok`, and no line printed `FAIL`. The result rows also matched: the booking report is about the worker, the review
+report is about its author, the review author is suspended and the reviewed worker stays active, a suspended
+worker leaves the directory, a single 5-star rating gives a score of 3.50, and the audit log has every step.

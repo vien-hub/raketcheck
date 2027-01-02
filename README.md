@@ -86,6 +86,23 @@ approves in Verification; a resident finds the worker, books; the worker accepts
 confirms and rates; the resident reports; the admin resolves the report.
 
 Already set up the database before December 10, 2026? Run `docs/database/migrations/001_backend_fixes.sql` once.
+Set it up before January 2027? Run the newer migrations once each, in number order (`002` to `005`, or as many as
+exist in `docs/database/migrations/`). Each file says at the top what it changes.
+
+### Before real users sign up (US-01 to US-03)
+
+1. **Turn Confirm email back on** (step 6). Registration requires a confirmed email (US-01, A1).
+2. **Set up your own email sender.** Supabase's built-in sender is for testing only: it sends 2 emails per hour
+   and only to the email addresses of your Supabase team members, so residents would never get their confirmation
+   email. Supabase > **Authentication > Emails > SMTP Settings**: add a provider (for example Brevo or Resend, or
+   a Gmail account with an app password) and set the sender name to RaketCheck. The limit then becomes 30 emails
+   per hour.
+3. **Test with real inboxes**, on the live site:
+   - register a Resident and a Skilled Worker, open the confirmation emails, and check that each link ends on the
+     sign-in page with "Email confirmed";
+   - sign in with each and check that it lands on its own home page (`/resident`, `/worker`);
+   - use **Forgot password**, open the email and set a new password;
+   - as the administrator, suspend a test account, then check that it can no longer sign in (S1, A2).
 
 ## Front end and design
 
